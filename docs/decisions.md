@@ -171,6 +171,7 @@ when the entry was first committed.
 - 2026-11-04 — [Dashboard: a quieter home, saves first, a theme button](#dashboard-a-quieter-home-saves-first-a-theme-button)
 - 2026-11-23 — [Dashboard: Ask mode](#dashboard-ask-mode)
 - 2026-11-23 — [Dashboard: reranking after the instant results](#dashboard-reranking-after-the-instant-results)
+- 2026-12-01 — [Ask: formatted answers, a Markdown subset](#ask-formatted-answers-a-markdown-subset)
 - 2026-09-25 — [Open questions](#open-questions)
 
 ---
@@ -18454,6 +18455,389 @@ prerender's or prefetch's request with `understand=1` was a 503 with
 `Cache-Control: no-store`, while the same headers without it were served.
 Ask mode's checks above cover the follow-up with Ask, on the daemon and
 over the fakes.
+
+## Ask: formatted answers, a Markdown subset
+
+**Decision:** the writer's prompts of the answer, evidence and interests
+routes (and so the fitness check's probes) replace "in plain sentences"
+with one rule that names a Markdown subset: paragraphs, bullet and
+numbered lists, bold, inline code and fenced code, and no headings,
+italics, tables, block quotes or links. The list route's prompt keeps
+"in plain sentences". The dashboard formats every route's answer in that
+subset and nothing else. The rest of this entry is written with the
+change; the bars below came first. Attempt 6, with the rule in all four
+prompts, missed one of them, claims cited, on the list route alone (see
+"Measured: attempt 6"), and the owner chose to keep that route's
+overview in plain sentences. Attempt 7, run so, met every bar (see
+"Attempt 7" and "Measured: attempt 7").
+
+### Attempt 6: the bars (written before it runs)
+
+This subsection is committed alone, before any model is asked for this
+change: its commit precedes every attempt-6 report's `generated_at`.
+
+Its commit is `32b4f20` on the PR's branch, at 2026-12-01 21:49:10 UTC;
+the instruction costs were measured from 21:56:57 UTC, and the first
+attempt-6 report was generated at 22:14:53 UTC. A squash merge keeps only
+the branch's last state, so the commit and its time are recorded here;
+this paragraph came after the reports, the text is otherwise as
+committed.
+
+**Why a run.** The rule changes `PromptVersion` and what the writer reads
+on every route, so the answers are measured again rather than assumed
+unchanged. In the last recorded answer books (attempts 4 and 5), 14 of
+the 89 writer calls already wrote Markdown though the prompt asked for
+plain sentences, mostly bullet lists and bold, which the page showed as
+raw marks.
+
+**The run,** as attempt 4 ran: one run of the `ask` variant over the 40
+questions, on a fresh copy of the same database (the full pass's 2.8
+copy), D's config (`ask.rerank` false, `ask.sources` 6, config.yaml as
+before with the summaries written), `TODAY=` 2026-11-03, the writer and
+the planner gemma4:26b and the first judge gemma4:12b asked together,
+then the books replayed for the second judge, qwen3:4b-instruct. The
+instruction costs the prompts are fitted by are measured again for the
+new wording before the run, as the interests prompt's were in attempt 4.
+
+**The bars are attempt 4's and 5's, unchanged:**
+
+- citation validity = 1.000;
+- citation support ≥ 0.85;
+- claims cited ≥ 0.90;
+- source recall ≥ 0.80;
+- abstention ≥ 0.75 and false abstention ≤ 0.15;
+- routing ≥ 0.90;
+- first token p50 ≤ 6 s;
+- total p50 ≤ 20 s and p95 ≤ 40 s.
+
+**What follows a miss.** Every number is reported beside attempt 5's.
+A bar that fails is reported plainly here and in the PR, and the owner
+decides before it merges; the prompt is not tuned to the question file.
+
+### The subset
+
+It is what the writers already wrote. In attempts 4 and 5's books (89
+writer calls, most of them the same answers twice), the 14 calls that
+wrote Markdown wrote bullet lists (12, 2 of them with a list inside an
+item), bold (6) and inline code (4), and none wrote a heading, a numbered
+list, a table or a link. Paragraphs, numbered lists
+and fenced code are the rest of what an answer about saved pages needs
+(steps, a command, a config file). What stays out stays out for a reason:
+
+- **Links.** An answer's only links are its citations, whose addresses
+  come from Go (the pages it was given). A link the model wrote could
+  lead anywhere a page it read told it to.
+- **Headings and tables.** A heading makes a few sentences shout, and a
+  table doesn't fit a phone's width; the interests route has its own
+  table already.
+- **Emphasis by one `*` or `_`.** A `*` begins a bullet too, and stands in
+  globs, products and footnotes; `_` is in names. Bold's `**` is
+  unambiguous enough to read.
+
+Anything else of Markdown is its own text: a heading's `#`, a rule
+(`* * *` or `- - -`, which would otherwise read as a bullet holding
+`* *`), a block quote's `>`, a table's pipes, a link's brackets, raw HTML,
+an escape or an entity (no `&amp;` becomes `&`). So is a marker left unclosed, a fence
+included: CommonMark runs an unclosed fence to the end of the text, which
+would turn the rest of an answer cut at its token cap into code.
+
+**Read as the writers write.** A list may follow a paragraph's line with
+no blank line between ("Here are the points:" then its bullets, as the
+writers do): a bullet always ends the paragraph, a numbered item only from
+1, so "2024." at a line's start in prose stays text. An item's lines are
+its own until a blank line, after which only an indented line continues
+it, as its second paragraph. A line break inside a paragraph is kept, as
+the streamed text showed it. Bold is `**` before a character that isn't a
+space, to the nearest `**` after one, as CommonMark's flanking rules read
+it, so `2**3 is 8 and 3**2` is bold between the two, as any Markdown
+viewer shows it; an exponent belongs in code.
+
+**One level of nesting.** An item may hold lists of its own, the shape
+the writers used (a bullet's points under it). A nested item of the other
+kind ends the list nested above it and starts another in the same item,
+as CommonMark reads it, so a bullet note under a numbered step isn't shown
+as the next step. A list indented deeper is read as the first level's,
+since at the answer's reading measure on a phone more indentation leaves
+little room for the text.
+
+### Parsed in Go, sent as blocks
+
+`ask.Format` reads an answer into blocks (paragraph, list, code) of runs
+(text, bold, code, citation), and the done event carries them as
+`blocks`. The page builds them with `createElement` and text alone.
+
+- **Where the tests are.** The parser's hostile input (unclosed and
+  nested markers, `**` in code, CRLF, tabs, bidi and control characters, a
+  1 MiB answer, runs of markers) is tested in Go: a table of cases, a fuzz
+  target that checks every run is the answer's own text in its order with
+  only the subset's markers left out between, and that every citation
+  `CitationsOf` reads is placed exactly once, and a size-ratio test: each
+  run of backticks or asterisks is looked at once, and whether a fence
+  closes is known from the most backticks of any later closing line, so
+  no input costs more than its length.
+- **One text.** `internal/api` reads the blocks from the delta texts it
+  sent, joined, whichever asker wrote them, and places the citations by
+  the same `cited_at` positions it sends: the formatted answer can't
+  disagree with the streamed one, and no client reads the citation
+  grammar or Markdown again. `cited_at` and the deltas are unchanged; the
+  field is additive.
+- **A parser of its own, not goldmark.** goldmark is already a dependency
+  (the document page's stored markdown), but it parses all of CommonMark:
+  setext headings from a `---` under a line, indented code, lazy block
+  quotes, escapes and entities that change the text, a fence unclosed to
+  the end. Each would need turning off or undoing, and the subset's rules
+  above differ from CommonMark's on purpose. Placing a citation also needs
+  every run's byte span in the answer, which a few hundred lines of
+  line-and-run parsing keep by construction.
+- **A citation anywhere.** A citation in an item, in bold, in inline code
+  or in a code block is a citation run, linked like any other: its number
+  can't be part of a marker (a fence's language name takes no bracket),
+  so every place `cited_at` gives is placed, which the fuzz target and the
+  render check below hold.
+
+### The page: answer.js
+
+The answer still streams as plain text; at the done event, where ask.js
+linked the citations in that text before, it hands the blocks to a
+second first-party script, `static/answer.js`, in a `curio:answer` event
+on the answer, with `citationHref` for every citation's address, and the
+formatted answer takes the streamed text's place. ask.js had 5 lines left
+of its 500-line cap, and the builder takes about 50, so it is a script of
+its own rather than a raised cap, which suits rules better held over a
+whole file: answer.js sends nothing and keeps nothing; its elements are a
+fixed few (`p`, `ul`, `ol`, `li`, `pre`, `a`, `strong`, `code`); every
+text is set as text; the only properties it sets are `dir`, a list's
+`start` (a number) and a link's `href`, which only ask.js's function
+gives, and the lines that set them are held whole, so a citation left
+unlinked, a start dropped or code turned with the answer's direction
+fails too. `TestAnswerScript` holds those rules, and each of its 28
+mutations (an element the daemon names, HTML parsed or inserted,
+`Document.parseHTML` and `parseHTMLUnsafe` among the parsers, an address
+from the event, a property by a computed name, a style, a handler, a
+request, lists nested twice, a link without its address…), made in
+answer.js itself, fails it; `TestAskScript` holds ask.js's hand-off, five
+mutations failing it, two of them its streamed text parsed by Document's
+static parsers. ask.js shrank by 14
+lines. The answer isn't a live region, so the swap says nothing: the one
+announcement is still `#ask-status`'s. Every route's answer goes through
+the one builder; the sources, the notes, the table and the groups are
+built as before.
+
+The streamed text keeps `white-space: pre-wrap`; a formatted paragraph or
+item keeps its line breaks without the spaces that indented them
+(`pre-line`); a code block keeps its lines whole and scrolls in its own
+box, reading left to right whatever the answer's direction. An answer
+that stops before its end (a timeout, an outage) is formatted as far as
+it went, its citations text, since `cited_at` is empty then; one stopped
+by Search or by the daemon's error event keeps the streamed text.
+
+### Checked in a browser
+
+Headless Chrome 158, over the API's test fakes (a fake writer streaming
+made-up Markdown answers a piece at a time, pieces split inside markers,
+on the answer, evidence, interests and list routes), at 1440 and 390 px
+in both themes: 367 checks, every one passed. While an answer streamed,
+the answer held text alone, in `pre-wrap`; once done, every route's
+answer was formatted, holding only the fixed elements, and `#ask-status`
+said one thing once. A Markdown answer gave its paragraphs, a bullet list
+with a list of two inside an item, a numbered list, a code block reading
+left to right and a paragraph's kept line break; all 11 of its citations
+were linked, 7 in items, 1 in bold and 1 in code, and Tab from the box
+reached a citation inside an item with its focus ring. A long answer (a
+word of 320 letters, 40 items, a code line of 600 characters) scrolled
+the code in its own box and nothing sideways. An RTL answer read right
+to left, its list's markers on its side, and the English paragraph after
+it left to right. A hostile one (an image and a script tag, a
+`javascript:` link, a heading, a quote, a table, unclosed bold and code,
+an entity) made no element of any of it, showed it as its own text and
+linked only its two citations. An answer cut by a timeout was formatted
+as far as it went, nothing linked, under its note. No page threw, and
+the console held nothing but headless Chrome's own request for a
+favicon, which the daemon has never served. The check first found an
+RTL list's markers hanging 2 px past a phone's screen, fixed above. The
+fixes to the parser added the last checks: a list numbered from 3, an
+item holding a numbered list and then a bullet one, a rule shown as its
+own text, and a citation in an item that, clicked, opens its page.
+
+### The terminal and the API
+
+`curio ask` streams the raw text as before: a few `**` and `- ` read
+plainly in a terminal, and rendering Markdown there is another change.
+`--json` writes the events as the daemon sends them, the deltas raw and
+the done event with `blocks` beside `cited_at`.
+
+### Measured: attempt 6, claims cited missed
+
+As the bars above say, on a fresh copy, D's config, `TODAY=` 2026-11-03:
+gemma4:26b planning and writing and gemma4:12b judging, then the books
+replayed for qwen3:4b-instruct. Every model passed its check, and Ollama
+evicted none. Before the run, the four writer prompts' instructions were
+measured again as before (`prompt_eval_count`, no material, an empty
+question, gemma4:26b on Ollama 0.40.19): the old wording gave exactly the
+recorded 412, 320, 279 and 226 tokens, the new 459, 367, 326 and 273,
+so each is now counted at its new measure with half again (689, 551,
+489 and 410).
+
+| | attempt 5 | attempt 6 | bar |
+|---|---|---|---|
+| citation validity | 1.000 | 1.000 | 1.000 |
+| citation support (second judge) | 0.985 (0.888) | 0.987 (0.915) | ≥ 0.85 |
+| claims cited (second judge) | 0.963 (0.945) | **0.837 (0.826)** | ≥ 0.90 |
+| source recall | 0.867 | 0.900 | ≥ 0.80 |
+| abstention | 1.000 | 1.000 | ≥ 0.75 |
+| false abstention | 0.086 | 0.086 | ≤ 0.15 |
+| routing | 0.950 | 0.950 | ≥ 0.90 |
+| first token p50 / p95 | 4.1 / 6.9 s | 3.5 / 5.6 s | p50 ≤ 6 s |
+| total p50 / p95 | 5.0 / 8.1 s | 5.2 / 7.9 s | ≤ 20 / 40 s |
+| fact coverage, first / second | 0.336 / 0.298 | 0.312 / 0.297 | (none) |
+
+**Claims cited misses its bar, under either judge.** The miss is the list
+route's: its 4 answers wrote 31 claim sentences, 10 of them cited (in
+attempt 5, 16 and 14), so the kind's claims cited fell from 0.875 to
+0.323. Allowed lists, the list route's overview now names each group's
+pages as bullets, a page's title and what it is about, under the one
+line that cites the group, and the judge counts each bullet as a claim
+of its own without a citation. The other kinds are within a few
+sentences of attempt 5: one 0.955 (1.000), multi 0.970 (0.982), evidence
+0.857 (0.867), library 0.933 (1.000); without the list route claims
+cited is 0.946. Nothing was tuned after the run. Per the bars, this is
+reported plainly here and in the PR, and the owner decides before it
+merges: the measured choices include keeping the rule, keeping it but
+for the list route's prompt, or asking that prompt's bullets to cite
+their group, which would need an attempt of its own.
+
+Answers wrote more and used the subset far more: output tokens p50 140
+against 100 (p95 330 against 319); 29 of the 41 asks' answers used it
+beyond paragraphs (7 in attempts 4 and 5), with bold in 27, bullet lists
+in 20, inline code in 11 and a nested list in 1, and none used a
+numbered list or a code block. The judges agree on each sentence's label
+at raw 0.847 and kappa 0.644 (216 sentences), on the cited claims'
+support at 0.891 and 0.306 (147), on the facts at 0.891 and 0.742 (128).
+Routes and abstentions are attempt 5's, and no answer was cut. The
+browser check's build overlapped the run's first three minutes; the
+first tokens of the questions asked then were within a few hundred
+milliseconds of attempt 5's, and the bar holds by 2.5 s.
+
+**The render check.** Every writer answer recorded in attempts 4, 5 and
+6 (133 writer calls, 123 asks' answers) was formatted by `ask.Format`
+with every citation `cite` reads: no text or bold run held a subset
+marker (`**`, a backtick, or a list's or a fence's mark at a line's
+start), and every citation was placed as a citation run, 626 of 626 in
+the asks' answers.
+
+### Attempt 7: the list route in plain sentences (written before it runs)
+
+Amended 2026-12-01, after attempt 6's reports and before any model is
+asked for attempt 7. This subsection is committed alone, so its commit
+precedes every attempt-7 report's `generated_at`.
+
+Its commit is `1844a0d` on the PR's branch, at 2026-12-02 01:55:54 UTC
+(the evening of 2026-12-01 where it was written); the list prompt's
+instruction cost was measured from 01:56:21 UTC, and the first attempt-7
+report was generated at 01:59:08 UTC. As with attempt 6's, this
+paragraph came after the reports, and the text is otherwise as
+committed.
+
+**What attempt 6 missed, and where.** One bar: claims cited 0.837
+(second judge 0.826) against ≥ 0.90. All of the miss is the list
+route's: the kind's claims cited fell from 0.875 in attempt 5 to 0.323,
+10 of its 31 claim sentences cited, since its overviews bulleted each
+group's pages under the one line that cites the group, and the judge
+counts each bullet as a claim of its own. Without the list route, claims
+cited was 0.946, and every other bar held.
+
+**The owner's decision.** The list route's overview stays in plain
+sentences: its prompt goes back to the rule it had before this change,
+"Answer in the language of the question, in plain sentences." The
+answer, evidence and interests routes keep the subset's rule, and so do
+the fitness check's probes, which are the answer route's prompt. The
+reason: the groups shown beside a list answer already list its pages,
+each named and linked to, so bullets in the overview repeat them and add
+little, and they cost the citations the bars hold. A list answer is
+still formatted (`ask.Format` reads every route's answer), so Markdown
+its writer writes anyway shows as the subset, not as raw marks. Nothing
+else changes: the subset, the parser, answer.js and the other prompts
+are attempt 6's.
+
+**Attempt 7 runs as attempt 6 ran:** the same bars (above, unchanged),
+the same 40 questions, a fresh copy of the same database (the full
+pass's 2.8 copy), D's config, `TODAY=` 2026-11-03, the writer and the
+planner gemma4:26b and the first judge gemma4:12b asked together, then
+the books replayed for the second judge, qwen3:4b-instruct. Before it,
+the list prompt's instruction cost is measured again as before; its
+wording is the one measured at 226 tokens in attempt 6. Every number is
+reported beside attempts 5's and 6's, with how often the list route's
+answers still write Markdown. A bar that fails is reported plainly here
+and in the PR, and the owner decides before it merges; the prompt is not
+changed again.
+
+**What this PromptVersion change does.** The list template is part of
+`PromptVersion`, so the version changes again. The fitness check's
+probes are attempt 6's, and the check is kept in memory for a process
+alone: an upgrade, which restarts the daemon, checks the model once at
+the first ask, as any restart does, a few seconds. The developer's
+answer books recorded under attempt 6's version no longer replay;
+attempt 7 records new ones.
+
+### Measured: attempt 7, every bar met
+
+As the amendment above says. Every model passed its check, and none was
+left loaded. Before it, the four writer
+prompts' bare instructions were measured again (gemma4:26b on Ollama
+0.40.19, two passes): the list prompt at 226 tokens, as in attempt 6,
+so its cost is counted at 339 again, and the other three unchanged at
+459, 367 and 326.
+
+| | attempt 5 | attempt 6 | attempt 7 | bar |
+|---|---|---|---|---|
+| citation validity | 1.000 | 1.000 | 1.000 | 1.000 |
+| citation support (second judge) | 0.985 (0.888) | 0.987 (0.915) | 0.990 (0.917) | ≥ 0.85 |
+| claims cited (second judge) | 0.963 (0.945) | 0.837 (0.826) | 0.932 (0.910) | ≥ 0.90 |
+| source recall | 0.867 | 0.900 | 0.900 | ≥ 0.80 |
+| abstention | 1.000 | 1.000 | 1.000 | ≥ 0.75 |
+| false abstention | 0.086 | 0.086 | 0.086 | ≤ 0.15 |
+| routing | 0.950 | 0.950 | 0.950 | ≥ 0.90 |
+| first token p50 / p95 | 4.1 / 6.9 s | 3.5 / 5.6 s | 3.2 / 4.5 s | p50 ≤ 6 s |
+| total p50 / p95 | 5.0 / 8.1 s | 5.2 / 7.9 s | 4.3 / 5.8 s | ≤ 20 / 40 s |
+| fact coverage, first / second | 0.336 / 0.298 | 0.312 / 0.297 | 0.320 / 0.305 | (none) |
+
+**Every bar holds, under both judges.** Claims cited is back over its
+bar on the list route alone: that kind's 4 answers wrote 15 claim
+sentences, 12 of them cited under either judge (0.800, against 0.323 in
+attempt 6 and 0.875 in attempt 5). The answer, evidence and interests
+routes' answers are attempt 6's byte for byte (the same prompts, at
+temperature 0), so their kinds' numbers are attempt 6's, and claims
+cited without the list route is 0.946 (0.921) again. Routes and
+abstentions are attempt 5's, and no answer was cut. The first tokens
+came faster than attempt 6's for the same answers, so that difference is
+the machine's, not the change's.
+
+**The list route without the rule.** None of its 5 recorded answers (its
+4 questions and the warm-up) wrote any of the subset beyond paragraphs,
+against all 5 in attempt 6 (bold in 5, bullet lists in 5, inline code in
+3, a nested list in 1); 3 wrote several paragraphs. Its answers are
+shorter again, as in attempt 5. Over all routes, 24 of the 41 asks'
+answers used the subset beyond paragraphs (29 in attempt 6, 7 in
+attempts 4 and 5): bold in 22, bullet lists in 15, inline code in 8, and
+none used a nested or numbered list or a code block, or wrote anything
+the subset leaves out. Output tokens p50 122 (p95 324), between attempt
+5's 100 and attempt 6's 140. The judges agree on each sentence's label
+at raw 0.856 and kappa 0.650 (194 sentences), on the cited claims'
+support at 0.887 and 0.238 (151), on the facts at 0.891 and 0.746 (128).
+
+**The render check,** over every writer answer recorded in attempts 4,
+5, 6 and 7 (177 writer calls, 164 asks' answers), as above: no text or
+bold run held a subset marker, and every citation was placed as a
+citation run, 838 of 838 in the asks' answers (859 of 859 in the
+calls').
+
+### What the new PromptVersion does
+
+The fitness check runs once a process and is kept in memory alone, so an
+upgrade, which restarts the daemon, checks the model on the new probes at
+the first ask, as any restart does: one check, a few seconds. The
+developer's answer books are keyed by the prompts: books recorded under
+the old wording no longer replay, and attempt 7 recorded new ones.
 
 ## Open questions
 

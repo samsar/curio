@@ -243,11 +243,12 @@ func TestThemeScript(t *testing.T) {
 }
 
 // scriptBanned is what the dashboard's own scripts' code (their comments
-// aside) never uses: nothing that evaluates code or injects markup, sets a
-// timer, loosens fetch or keeps state in the browser.
+// aside) never uses: nothing that evaluates code or injects or parses
+// markup (parseHTML is Document's static parsers, parseHTMLUnsafe's
+// too), sets a timer, loosens fetch or keeps state in the browser.
 var scriptBanned = []string{"eval", "Function(", "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write",
-	"DOMParser", "createContextualFragment", "setTimeout", "setInterval", "mode:", "credentials:", "javascript:",
-	"localStorage", "sessionStorage", "XMLHttpRequest", "import("}
+	"DOMParser", "parseHTML", "createContextualFragment", "setTimeout", "setInterval", "mode:", "credentials:",
+	"javascript:", "localStorage", "sessionStorage", "XMLHttpRequest", "import("}
 
 // assertStrictIIFE checks that code, a script's without its comments, is
 // one IIFE, strict from its first line, with nothing after it.

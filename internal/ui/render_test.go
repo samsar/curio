@@ -1184,7 +1184,8 @@ func TestAssets(t *testing.T) {
 			}
 		}
 	}
-	require.Len(t, refs, 17, "the stylesheet, theme.js, htmx, actions.js, search.js, ask.js, the d3 modules and map.js")
+	require.Len(t, refs, 18, "the stylesheet, theme.js, htmx, actions.js, search.js, ask.js, answer.js, the d3 modules "+
+		"and map.js")
 	entries, err := fs.ReadDir(files, "static")
 	require.NoError(t, err)
 	for _, e := range entries {
@@ -1223,7 +1224,8 @@ var themeScriptRE = regexp.MustCompile(`<title>[^<]*</title>\n<script src="/ui/s
 // TestPages_Scripts: every page loads theme.js first, before the
 // stylesheet and not deferred; then htmx, then actions.js, each deferred
 // and under its hashed name; the search page loads search.js after them,
-// and ask.js after it when it can ask, and no other page loads either;
+// and ask.js and answer.js after it when it can ask, and no other page
+// loads any of them;
 // the interest map's page, with a map to draw, loads the d3 modules after
 // them, in mapScripts' order, then map.js, and no other page, nor the
 // map's without a map, loads any of them.
@@ -1241,7 +1243,7 @@ func TestPages_Scripts(t *testing.T) {
 		if page == PageSearch {
 			want = append(slices.Clone(base), "search")
 			if data.(Search).Shell() != nil {
-				want = append(want, "ask")
+				want = append(want, "ask", "answer")
 			}
 		}
 		if m, ok := data.(MapPage); ok && m.Ready() {

@@ -550,8 +550,11 @@ list     ──► retrieve 50 deep ─► group by interest (RunInterestsOf) �
 the same plan, filters and rerank rank the pages an answer is written
 from. The interests route reads `GET /v1/interests/timeline`'s table, the
 same one curio-mcp's `saves_over_time` reads. Every way an ask ends
-without an answer is a status of its `done` event, never an error. See
-decisions.md "Ask: a cited, streamed answer over the search path".
+without an answer is a status of its `done` event, never an error. The
+`done` event also carries the answer formatted (`ask.Format`, a Markdown
+subset), which `internal/api` reads from the delta texts it sent, for the
+dashboard's `answer.js`. See decisions.md "Ask: a cited, streamed answer
+over the search path" and "Ask: formatted answers, a Markdown subset".
 
 ## Pluggability: where interfaces live
 

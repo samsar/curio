@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -75,6 +76,13 @@ func emitAll(emit func(ask.Event) error, events ...ask.Event) error {
 	return nil
 }
 
+// kafkaAnswer is the contract's answer to "kafka", in two pieces: every
+// block and run of the formatted answer's, citations and an item's two
+// nested lists among them, and one citation of a source it wasn't given.
+var kafkaAnswer = [2]string{"Kafka shares partitions [1][2] ", "and moves them [9].\n\n" +
+	"- **Groups** rebalance [1]\n  1. `group.id` names one\n  2. static members stay [2]\n  - a note\n- Leases\n\n" +
+	"3. three\n\n```\nacks=all [1]\n```"}
+
 // contractAsks answers each contract question with every event and field
 // its stream can carry: "kafka" an answer from two sources with an
 // unreadable page beside them, "timeout" one cut by its deadline,
@@ -87,8 +95,9 @@ func contractAsks(_ context.Context, req ask.Request, emit func(ask.Event) error
 	switch req.Question {
 	case "kafka":
 		plan := kafkaPlan()
-		done.Status, done.Citations, done.InvalidCitations = ask.StatusAnswered, []int{1, 2}, []string{"9"}
-		done.CitedAt = []ask.CitedAt{{Start: 25, End: 26, N: 1}, {Start: 28, End: 29, N: 2}}
+		c := ask.CitationsOf(kafkaAnswer[0]+kafkaAnswer[1], ask.RouteAnswer, 2)
+		done.Status, done.Citations, done.InvalidCitations, done.CitedAt = ask.StatusAnswered, c.Cited, c.Invalid,
+			c.At
 		return emitAll(emit,
 			ask.Progress{Stage: ask.StageLoading, Model: "gemma4:26b"},
 			ask.Progress{Stage: ask.StageRetrieving},
@@ -109,8 +118,8 @@ func contractAsks(_ context.Context, req ask.Request, emit func(ask.Event) error
 					State: store.DocStateDead, Reason: "the page is no longer available",
 					SavedTitle: "C saved"}}},
 			ask.Progress{Stage: ask.StageWriting, Model: "gemma4:26b"},
-			ask.Delta{Text: "Kafka shares partitions [1][2] "},
-			ask.Delta{Text: "and moves them [9]."},
+			ask.Delta{Text: kafkaAnswer[0]},
+			ask.Delta{Text: kafkaAnswer[1]},
 			done)
 	case "timeout":
 		done.Status, done.Reason, done.Uncited, done.Partial = ask.StatusTimeout, "the ask took longer than 1m0s",
@@ -286,6 +295,108 @@ func TestAsk_CitedAt(t *testing.T) {
 	done := lines[len(lines)-1]
 	assert.Equal(t, "no_sources", done["status"])
 	assert.Equal(t, []any{}, done["cited_at"])
+}
+
+// TestAsk_Blocks: the done line carries the answer formatted, as blocks
+// of runs read from the delta texts joined, each citation cited_at places
+// a run of its own wherever it is written, an invalid one text; a marker
+// split between two deltas is read whole, and an answer that opens with
+// blank lines is read with them, since cited_at counts from its first
+// character; an answer cut short is formatted as far as it went, linking
+// nothing; and an ask that wrote nothing has no block, an empty array.
+func TestAsk_Blocks(t *testing.T) {
+	text := func(s string) map[string]any { return map[string]any{"type": "text", "text": s} }
+	run := func(kind, s string) map[string]any { return map[string]any{"type": kind, "text": s} }
+	cited := func(n int) map[string]any {
+		return map[string]any{"type": "citation", "text": strconv.Itoa(n), "n": float64(n)}
+	}
+	s := newTestServer(t, func(d *Deps) { d.Asker = contractAsker() })
+	for _, tc := range []struct {
+		question string
+		want     []any
+	}{
+		{"kafka", []any{
+			map[string]any{"type": "paragraph", "runs": []any{text("Kafka shares partitions ["), cited(1), text("]["),
+				cited(2), text("] and moves them [9].")}},
+			map[string]any{"type": "list", "items": []any{
+				map[string]any{"runs": []any{run("bold", "Groups"), text(" rebalance ["), cited(1), text("]")},
+					"lists": []any{map[string]any{"ordered": true, "start": float64(1), "items": []any{
+						map[string]any{"runs": []any{run("code", "group.id"), text(" names one")}},
+						map[string]any{"runs": []any{text("static members stay ["), cited(2), text("]")}}}},
+						map[string]any{"items": []any{map[string]any{"runs": []any{text("a note")}}}}}},
+				map[string]any{"runs": []any{text("Leases")}}}},
+			map[string]any{"type": "list", "ordered": true, "start": float64(3), "items": []any{
+				map[string]any{"runs": []any{text("three")}}}},
+			map[string]any{"type": "code", "runs": []any{text("acks=all ["), cited(1), text("]")}}}},
+		{"everything about kafka", []any{map[string]any{"type": "paragraph", "runs": []any{text("Kafka pages ["),
+			map[string]any{"type": "citation", "text": "G1", "marker": "G1"}, text("].")}}}},
+		{"timeout", []any{map[string]any{"type": "paragraph", "runs": []any{text("Kafka")}}}},
+		{"anything else", []any{}},
+	} {
+		_, lines := askLines(t, s, `{"question":"`+tc.question+`"}`)
+		done := lines[len(lines)-1]
+		require.Equal(t, "done", done["type"], tc.question)
+		assert.Equal(t, tc.want, done["blocks"], tc.question)
+	}
+
+	// Read from the deltas as sent: a marker split between two of them, and
+	// an answer that opens with blank lines and indentation, which
+	// cited_at's places count, so nothing is trimmed first.
+	for _, tc := range []struct {
+		deltas []string
+		want   []any
+	}{
+		{[]string{"**bo", "ld** and `co", "de` [1]"}, []any{run("bold", "bold"), text(" and "), run("code", "code"),
+			text(" ["), cited(1), text("]")}},
+		{[]string{"\n\n  Lead [1] ", "and more [2]."}, []any{text("Lead ["), cited(1), text("] and more ["), cited(2),
+			text("].")}},
+	} {
+		asker := &fakeAsker{answer: func(_ context.Context, _ ask.Request, emit func(ask.Event) error) error {
+			c := ask.CitationsOf(strings.Join(tc.deltas, ""), ask.RouteAnswer, 2)
+			for _, d := range tc.deltas {
+				if err := emit(ask.Delta{Text: d}); err != nil {
+					return err
+				}
+			}
+			return emit(ask.Done{Status: ask.StatusAnswered, PromptVersion: ask.PromptVersion, Route: ask.RouteAnswer,
+				Citations: c.Cited, CitedAt: c.At})
+		}}
+		s = newTestServer(t, func(d *Deps) { d.Asker = asker })
+		_, lines := askLines(t, s, `{"question":"q"}`)
+		assert.Equal(t, []any{map[string]any{"type": "paragraph", "runs": tc.want}}, lines[len(lines)-1]["blocks"],
+			"%q", tc.deltas)
+	}
+}
+
+// TestAsk_ListAnswerFormatted: the list route's prompt asks for plain
+// sentences, but its answer is formatted as every route's is, so bullets
+// the writer writes anyway are a list's items, each group's citation a
+// citation run wherever it stands.
+func TestAsk_ListAnswerFormatted(t *testing.T) {
+	const answer = "Two groups hold them [G1][G2]:\n- **Starters** and their feeding [G1]\n- Rye loaves [G2]"
+	asker := &fakeAsker{answer: func(_ context.Context, _ ask.Request, emit func(ask.Event) error) error {
+		c := ask.CitationsOf(answer, ask.RouteList, 2)
+		if err := emitAll(emit, ask.Retrieved{Route: ask.RouteList}, ask.Delta{Text: answer}); err != nil {
+			return err
+		}
+		return emit(ask.Done{Status: ask.StatusAnswered, PromptVersion: ask.PromptVersion, Route: ask.RouteList,
+			Markers: c.Markers, CitedAt: c.At})
+	}}
+	text := func(s string) map[string]any { return map[string]any{"type": "text", "text": s} }
+	group := func(m string) map[string]any { return map[string]any{"type": "citation", "text": m, "marker": m} }
+	s := newTestServer(t, func(d *Deps) { d.Asker = asker })
+	_, lines := askLines(t, s, `{"question":"all my pages on bread"}`)
+	done := lines[len(lines)-1]
+	require.Equal(t, "done", done["type"])
+	require.Equal(t, "list", done["route"])
+	assert.Equal(t, []any{
+		map[string]any{"type": "paragraph", "runs": []any{text("Two groups hold them ["), group("G1"), text("]["),
+			group("G2"), text("]:")}},
+		map[string]any{"type": "list", "items": []any{
+			map[string]any{"runs": []any{map[string]any{"type": "bold", "text": "Starters"},
+				text(" and their feeding ["), group("G1"), text("]")}},
+			map[string]any{"runs": []any{text("Rye loaves ["), group("G2"), text("]")}}}},
+	}, done["blocks"])
 }
 
 // TestAsk_Names: every page an ask reports, a source, an unreadable page

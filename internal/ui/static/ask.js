@@ -19,7 +19,9 @@
 
    Every address comes from the shell's data attributes, every page's name
    from the daemon (ui.DocRef's), every note from Go (templates by key),
-   and where each citation stands from the done event. No text of the
+   and the answer formatted, each citation placed in it, from the done
+   event, which hands its blocks to answer.js to lay out in the streamed
+   text's place, with citationHref for their links. No text of the
    daemon's or the browser's is shown: an ask refused, failed or cut off
    ends on Go's words for the kind, with the request's ID for the daemon's
    log. The script's own words are its chrome: what an ask is busy with,
@@ -171,8 +173,8 @@
       part(name).replaceChildren();
     }
     status.textContent = '';
-    const run = {controller: new AbortController(), id: '', text: '', sources: new Map(), marks: new Map(),
-      unsided: false, ended: false};
+    const run = {controller: new AbortController(), id: '', sources: new Map(), marks: new Map(), unsided: false,
+      ended: false};
     current = run;
     keepAddress(question);
     read(run, question).catch(function (err) {
@@ -402,23 +404,6 @@
     return s === undefined ? '' : documentHref(s.doc_id);
   }
 
-  // linkCitations writes the answer again with each citation the done
-  // event places linked, by code point; an invalid one has no place, and
-  // stays text.
-  function linkCitations(run, marks) {
-    const chars = Array.from(run.text);
-    const out = [];
-    let at = 0;
-    for (const m of marks) {
-      const href = citationHref(run, m);
-      if (href !== '' && m.start >= at && m.start < m.end && m.end <= chars.length) {
-        out.push(chars.slice(at, m.start).join(''), link(href, chars.slice(m.start, m.end).join('')));
-        at = m.end;
-      }
-    }
-    answer.replaceChildren(...out, chars.slice(at).join(''));
-  }
-
   const handlers = new Map([
     ['progress', function (run, e) {
       const words = stages.get(e.stage);
@@ -435,13 +420,14 @@
     ['groups', showGroups],
     ['delta', function (run, e) {
       if (typeof e.text === 'string') {
-        run.text += e.text;
         answer.setAttribute('aria-busy', 'true');
         answer.append(e.text);
       }
     }],
     ['done', function (run, e) {
-      linkCitations(run, e.cited_at || []);
+      // answer.js lays the answer out formatted, in the streamed text's place.
+      answer.dispatchEvent(new CustomEvent('curio:answer', {detail: {blocks: e.blocks,
+        href: m => citationHref(run, m)}}));
       const key = e.status === 'no_sources' && run.unsided ? 'unsided' : e.status;
       const lines = [e.status === 'answered' ? '' : note(key) || 'The ask ended without an answer.'];
       if (e.partial) {

@@ -72,6 +72,7 @@ func TestUI_AskMode(t *testing.T) {
 			assert.Contains(t, p.body, `aria-label="Search"><svg`)
 			assert.Contains(t, p.body, `<section class="ask js-only" id="ask"`)
 			assert.Contains(t, p.body, `/ui/static/ask.`)
+			assert.Contains(t, p.body, `/ui/static/answer.`)
 			assert.NotContains(t, p.body, `class="result"`, "nothing searched")
 			assert.NotContains(t, p.body, "Kafka notes")
 			assert.Empty(t, planner.Questions())
@@ -189,6 +190,7 @@ func TestUI_AskOff(t *testing.T) {
 				assert.NotContains(t, body, `id="mode-ask"`, path)
 				assert.NotContains(t, body, `id="ask"`, path)
 				assert.NotContains(t, body, `/ui/static/ask.`, path)
+				assert.NotContains(t, body, `/ui/static/answer.`, path)
 				assert.NotContains(t, body, "Searched your words: Ask", "%s: no off line unless asked", path)
 			}
 			body := getPage(t, srv, "/ui/?q=kafka&mode=ask", http.StatusOK)

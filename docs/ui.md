@@ -194,9 +194,18 @@ and the address it listens on; no other page has a footer.
   question, as `curio ask` does. The answer streams in under the box: a
   line says what curio is busy with (finding pages, loading or checking the
   model, waiting for another answer, judging pages, writing), the answer is
-  written as it comes, and once it is whole each citation links to the page
-  it cites (a table row or a group, for questions about the interests over
-  time or everything on a topic, to that interest's page). Under it are its
+  written as it comes, as plain text, and once it is whole it is shown
+  formatted, each citation linked to the page it cites (a table row or a
+  group, for questions about the interests over time or everything on a
+  topic, to that interest's page), in a list's item, in bold or in code
+  alike. The formatting is the Markdown the writer may use and nothing
+  else: paragraphs (a line break inside one kept), bullet and numbered
+  lists with one level of lists inside an item, **bold**, `code` and
+  fenced code, which scrolls in its own box rather than widening the page.
+  A heading, a rule, a link, a table, a quote or a single `*` shows as its
+  own text, and so does a mark left unclosed; an answer that stopped
+  before its end (a timeout, an outage) is formatted as far as it went,
+  its citations left as text. Under it are its
   sources, named as the Library names them, with their site, the day they
   were first saved and what they are about; the pages the search found that
   curio couldn't read; for a claim, the pages that support and contradict

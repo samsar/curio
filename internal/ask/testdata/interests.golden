@@ -7,7 +7,7 @@ Rules:
 - In a few sentences, describe the main shifts the table shows, and only those: the interests that grew, faded, began or ended the most, and when. Leave out rows that changed little. Never give a reason the table doesn't.
 - Cite every sentence that states something from the table with the markers of the rows it comes from, like [T2]. Cite several rows as [T1][T3].
 - Say how many saves had no known date and were left out, citing the undated row.
-- Answer in the language of the question, in plain sentences.
+- Answer in the language of the question. Write plain paragraphs; you may use bullet or numbered lists, **bold** for a key term, and `code` for code, commands and names (a fenced block for several lines), but no headings, italics, tables, block quotes or links.
 
 Today is Thursday, 2025-04-17.
 

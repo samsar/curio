@@ -711,8 +711,9 @@ paths:
         a stream of application/x-ndjson, one AskEvent a line, each flushed
         as it is written: progress events, one retrieval event, the route's
         own event (evidence, table or groups), delta events carrying the
-        answer's pieces, then one done event, whose status says how the ask
-        ended; or, for a failure inside the daemon after the stream began,
+        answer's pieces as the model wrote them, then one done event, whose
+        status says how the ask ended and whose blocks are the answer
+        formatted; or, for a failure inside the daemon after the stream began,
         one error event. Nothing follows the done or error event.
         While nothing else is written for 10 s (a load, a check, a slow
         search), the last progress event is written again. The stream lasts
@@ -2704,7 +2705,109 @@ components:
         uncited: { type: boolean, description: "The answer cites nothing and doesn't abstain: check its sources before relying on it" }
         partial: { type: boolean, description: "For timeout or unavailable: pieces of the answer were sent before it stopped" }
         timings: { $ref: "#/components/schemas/AskTimings" }
-      required: [type, status, prompt_version, route, citations, cited_at, timings]
+        blocks:
+          type: array
+          items: { $ref: "#/components/schemas/AskBlock" }
+          description: >
+            The answer (the delta events' texts joined) formatted, as the
+            dashboard shows it: paragraphs, lists and fenced code, of runs
+            of text, bold, code and citations, in the Markdown subset the
+            writer's prompt names and nothing else of Markdown. Each run is
+            the answer's text as written, less the subset's markers; every
+            place in cited_at is a citation run of its own, in a list's
+            item, in bold or in code alike, and an invalid citation is
+            text. An answer cut short is formatted as far as it went. Empty
+            when no answer was written. The answer's text and cited_at are
+            unchanged by it.
+      required: [type, status, prompt_version, route, citations, cited_at, timings, blocks]
+
+    AskBlock:
+      description: A block of the formatted answer, told apart by its type.
+      oneOf:
+        - { $ref: "#/components/schemas/AskParagraph" }
+        - { $ref: "#/components/schemas/AskList" }
+        - { $ref: "#/components/schemas/AskCodeBlock" }
+
+    AskParagraph:
+      type: object
+      description: >
+        A paragraph: lines that follow one another, a blank line after.
+        Its line breaks are in its runs' text, as written.
+      properties:
+        type: { const: paragraph }
+        runs: { type: array, minItems: 1, items: { $ref: "#/components/schemas/AskRun" } }
+      required: [type, runs]
+      additionalProperties: false
+
+    AskCodeBlock:
+      type: object
+      description: >
+        Code fenced by three or more backticks, its lines as written less
+        the fence's indentation, its language name left out. Only its
+        citations are runs apart from its text.
+      properties:
+        type: { const: code }
+        runs: { type: array, minItems: 1, items: { $ref: "#/components/schemas/AskRun" } }
+      required: [type, runs]
+      additionalProperties: false
+
+    AskList:
+      type: object
+      description: >
+        A bullet list ("- " or "* "), or a numbered one ("1. ") numbered
+        from start; an item may hold lists of its own.
+      properties:
+        type: { const: list }
+        ordered: { type: boolean, description: "Numbered; left out for a bullet list" }
+        start: { type: integer, minimum: 0, description: "The first item's number, for a numbered list" }
+        items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/AskListItem" } }
+      required: [type, items]
+      additionalProperties: false
+
+    AskListItem:
+      type: object
+      description: >
+        An item of a list, and the lists nested in it, one after another
+        where their markers' kind changes; left out for none.
+      properties:
+        runs: { type: array, items: { $ref: "#/components/schemas/AskRun" } }
+        lists: { type: array, minItems: 1, items: { $ref: "#/components/schemas/AskSublist" } }
+      required: [runs]
+      additionalProperties: false
+
+    AskSublist:
+      type: object
+      description: >
+        A list nested in an item, one level deep: a list indented deeper is
+        read as this one's.
+      properties:
+        ordered: { type: boolean, description: "Numbered; left out for a bullet list" }
+        start: { type: integer, minimum: 0, description: "The first item's number, for a numbered list" }
+        items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/AskSubitem" } }
+      required: [items]
+      additionalProperties: false
+
+    AskSubitem:
+      type: object
+      description: An item of a nested list.
+      properties:
+        runs: { type: array, items: { $ref: "#/components/schemas/AskRun" } }
+      required: [runs]
+      additionalProperties: false
+
+    AskRun:
+      type: object
+      description: >
+        A stretch of the answer's text as written, in one style, or a
+        citation's number as written. A citation in bold or in code is a
+        citation run all the same.
+      properties:
+        type: { type: string, enum: [text, bold, code, citation] }
+        text: { type: string, minLength: 1 }
+        "n": { type: integer, minimum: 1, description: "For a citation: the source it cites, on the answer and evidence routes" }
+        marker: { type: string, description: "For a citation: the row or group it cites, on the interests and list routes" }
+      required: [type, text]
+      additionalProperties: false
 
     AskMark:
       type: object

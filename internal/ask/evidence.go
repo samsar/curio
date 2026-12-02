@@ -31,11 +31,12 @@ const judgeMaxTokens = 768
 
 // The evidence route's prompts' instructions, each measured as the answer
 // prompt's is (prompt_eval_count with no material and an empty question,
-// gemma4:26b on Ollama 0.40.16, its chat template included) and counted
-// with half again: the judgment's at 189 tokens, the answer's at 279.
+// gemma4:26b, its chat template included) and counted with half again:
+// the judgment's at 189 tokens (Ollama 0.40.16), the answer's at 326
+// (0.40.19).
 const (
 	judgeInstructionTokens    = 284
-	evidenceInstructionTokens = 419
+	evidenceInstructionTokens = 489
 )
 
 // EvidenceStatus is how a claim's passages were judged. It is a closed
@@ -127,7 +128,7 @@ Rules:
 - Answer only from the sources. Never present anything of your own knowledge as what their pages say.
 - Give the evidence on both sides, citing every sentence that states something from a source with its number in brackets, like [2]. Cite several sources as [1][3] or [1, 3].
 - When one side has no source, say plainly that their pages hold nothing for it.
-- Answer in the language of the question, in plain sentences.
+` + formatRule + `
 
 Today is {weekday}, {today}.
 

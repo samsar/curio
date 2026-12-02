@@ -14,8 +14,10 @@ search, real saved dates with search filters, and chunks embedded with
 their context are done; understanding the question is done;
 summaries written by the LLM are done, stored and off by default;
 reranking is done, on by default for gemma4:26b while summaries are
-written; Ask is done (`curio ask`, `/v1/ask`); and the dashboard asks,
-and reranks an understood search after its instant results (PR 7). The
+written; Ask is done (`curio ask`, `/v1/ask`); the dashboard asks,
+and reranks an understood search after its instant results (PR 7); and
+it shows answers formatted, in the Markdown subset the writer's prompt
+now names (PR 8). The
 M6 design's end-of-milestone target for the operator's own queries is
 not met: their nDCG@10 is 0.475 against 0.60 (M6's status, below, has
 each target).
@@ -524,6 +526,24 @@ before it:
   no follow-up; and the reordered head keeps the instant page's time,
   focus on a result it moved off the page going to the one now in its
   place.
+- PR 8, done: formatted answers. The answer, evidence and interests
+  routes' prompts name a Markdown subset in place of "plain sentences"
+  (paragraphs, bullet and numbered lists, bold, inline and fenced code;
+  no headings, italics, tables, block quotes or links), which the writers
+  half used already (14 of 89 writer calls in attempts 4 and 5's books).
+  `ask.Format` reads every route's answer in that subset and nothing else
+  into blocks, the done event carries them (`blocks`), and the
+  dashboard's `answer.js` lays them out once the answer is done, every
+  citation linked wherever it stands; `curio ask` keeps the raw text.
+  Attempt 6, with the subset in all four prompts, missed claims cited
+  (0.837, second judge 0.826, against 0.90), all of it the list route's,
+  whose overview listed each group's pages as uncited bullets, so the
+  owner kept that route in plain sentences, since the groups beside its
+  answer list those pages already. Run so, attempt 7 met every one of
+  attempt 5's bars: claims cited 0.932 (0.910), support 0.990 (0.917),
+  recall 0.900, false abstention 0.086, routing 0.950, first token 3.2 s
+  p50, total 4.3 / 5.8 s (decisions.md "Ask: formatted answers, a
+  Markdown subset").
 
   **Where M6 stands.** It delivered the search evaluation and model roles,
   metadata search, real saved dates and filters, chunks embedded with

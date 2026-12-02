@@ -90,7 +90,8 @@ Ask: on a page that can ask (Search.CanAsk), a switch over the box
 data-mode, which ask.js sets and app.css reads once the script runs,
 shows one or the other. In Ask mode Enter asks (ask.js), typing sends
 nothing, and ?mode=ask, the address an ask keeps, opens the page with
-its question and asks nothing until Enter. The box and its button carry
+its question and asks nothing until Enter. The answer streams in as
+text, and answer.js lays it out formatted once it is done. The box and its button carry
 Search's words in either mode, since without the script Enter searches;
 ask.js gives them Ask's, from the switch's attributes. The box keeps its
 words' search: its hx-trigger answers curio:search too, which ask.js
@@ -104,7 +105,7 @@ text/template keeps a block's default over an empty define.
 */}}
 {{define "header-search"}}<!-- no header search -->{{end}}
 
-{{define "head"}}<script src="{{asset "search.js"}}" defer></script>{{if .CanAsk}}<script src="{{asset "ask.js"}}" defer></script>{{end}}{{end}}
+{{define "head"}}<script src="{{asset "search.js"}}" defer></script>{{if .CanAsk}}<script src="{{asset "ask.js"}}" defer></script><script src="{{asset "answer.js"}}" defer></script>{{end}}{{end}}
 
 {{define "content" -}}
 <div class="search-page" data-mode="{{.DataMode}}">

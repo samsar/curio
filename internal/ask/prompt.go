@@ -33,7 +33,7 @@ Rules:
 - If the sources answer only part of the question, answer that part and say what they leave out.
 - If no source bears on the question at all, write exactly "` + Abstention + `" and nothing else.
 - Keep to what was asked, but leave out none of the facts it asks for that the sources give.
-- Answer in the language of the question, in plain sentences.
+` + formatRule + `
 
 Today is {weekday}, {today}.
 
@@ -41,6 +41,20 @@ Today is {weekday}, {today}.
 
 Question: {question}
 `
+
+// formatRule is the last rule of every writer's prompt but the list
+// route's (the answer, evidence and interests routes, and so the fitness
+// check's probes): the answer's language, and the Markdown it may write,
+// which is the subset Format reads and nothing else: paragraphs, bullet
+// and numbered lists, bold, inline code and fenced code. Headings,
+// italics, tables, block quotes and links would show as their raw marks,
+// so the rule names them as left out. One constant, so every prompt that
+// names the subset names the same one. The list route's asks for plain
+// sentences (listTemplate says why), and its answer is formatted all the
+// same.
+const formatRule = "- Answer in the language of the question. Write plain paragraphs; you may use bullet or " +
+	"numbered lists, **bold** for a key term, and `code` for code, commands and names (a fenced block for " +
+	"several lines), but no headings, italics, tables, block quotes or links."
 
 // Every prompt an ask writes from fits its model's context by
 // construction: Ollama has no endpoint that counts a prompt's tokens, so
@@ -58,9 +72,9 @@ const (
 	ctxMargin = 128
 	// instructionTokens is the most the answer prompt costs without its
 	// sources and question, with margin: measured with no sources and an
-	// empty question (prompt_eval_count, gemma4:26b on Ollama 0.40.16) at
-	// 412 tokens, its chat template included, and counted with half again.
-	instructionTokens = 618
+	// empty question (prompt_eval_count, gemma4:26b on Ollama 0.40.19) at
+	// 459 tokens, its chat template included, and counted with half again.
+	instructionTokens = 689
 	// MaxQuestionBytes is the longest question asked: the planner's cap. A
 	// longer one is a paste, not a question.
 	MaxQuestionBytes = 512
