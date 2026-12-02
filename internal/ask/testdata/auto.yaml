@@ -1,0 +1,4684 @@
+# The synthetic set R, the word rules of ask.AutoScore, was written and
+# measured on: searches a person might type into the dashboard's box, each
+# labelled by what serves it, a short answer from their pages (answer) or
+# the page itself (results), and whether it is a hard case. It was written
+# from plain English before any real search or question was read, and the
+# items that share a four-word phrase with one were left out. Each real
+# person, work, site, publication, company, brand or app it named was then
+# replaced with an invented one, keeping the words R reads and so each
+# score; technologies, places, foods and methods stay as the common nouns
+# they are.
+#
+# score: R's score, as the measurement's script gave it.
+# split: an item is train when its id mod 10 is under 7, dev otherwise.
+# R was tuned on dev alone; train is its held-out half. TestAutoScore_Rates
+# holds R's rates on dev, at the threshold, to the measured ones.
+items:
+- id: 0
+  text: kafka consumer group rebalancing
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 1
+  text: postgres vacuum tuning
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 2
+  text: the quorvane paper
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 3
+  text: rust lifetimes explained
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 4
+  text: nell orvasky dns zine
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 5
+  text: myths coders keep about timezones
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 6
+  text: that article about the octopus brain
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 7
+  text: sqlite earns its keep in production
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 8
+  text: go generics proposal
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 9
+  text: bash safety preamble
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 10
+  text: git rebase interactive guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 11
+  text: the nine pillar app
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 12
+  text: css grid cheat sheet
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 13
+  text: flexbox pondhop
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 14
+  text: regexmoth
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 15
+  text: the post on consistent hashing
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 16
+  text: kestrand etcd analysis
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 17
+  text: kubernetes the long road
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 18
+  text: grindle essays
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 19
+  text: zig comptime
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 20
+  text: the dawn paper on spanner
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 21
+  text: metal empathy blog
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 22
+  text: osvald hask on latency
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 23
+  text: that blog with the ascii diagrams of tcp
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 24
+  text: nginx reverse proxy config example
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 25
+  text: docker compose healthcheck
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 26
+  text: vim cheatsheet printable
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 27
+  text: tmux config dotfiles
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 28
+  text: emacs org mode capture templates
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 29
+  text: the ssh tunnel article
+  label: results
+  hard: false
+  split: dev
+  score: -6
+- id: 30
+  text: example.com/blog/2019/caching
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 31
+  text: gopher picks list
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 32
+  text: the ledger every backend engineer ought to know
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 33
+  text: bloom filters in pictures
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 34
+  text: a gentle introduction to transformers
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 35
+  text: focus is the only trick
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 36
+  text: veltman gradlet video
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 37
+  text: word2vec in hand drawn panels
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 38
+  text: pytorch dataloader docs
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 39
+  text: numpy broadcasting rules page
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 40
+  text: pandas groupby cookbook
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 41
+  text: that matplotlib colormap article
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 42
+  text: d3 force layout example
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 43
+  text: svg path commands reference
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 44
+  text: brindlewiki fetch api
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 45
+  text: web.example core web vitals
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 46
+  text: the http caching guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 47
+  text: oauth2 made plain
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 48
+  text: jwt as a poor login store
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 49
+  text: vexcor top ten
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 50
+  text: the glimmerleak writeup
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 51
+  text: certlark rate limits
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 52
+  text: meshvane how it works
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 53
+  text: tunnelvex whitepaper
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 54
+  text: bgp leak postmortem
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 55
+  text: edgemorrow outage july
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 56
+  text: the forgely database incident
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 57
+  text: nimbara blob store consistency announcement
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 58
+  text: vellumkv paper
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 59
+  text: tallgrid paper pdf
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 60
+  text: halvard clocks
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 61
+  text: crdts primer
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 62
+  text: offline-owned software from the loomwright lab
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 63
+  text: drawtide multiplayer blog post
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 64
+  text: tracklane app engineering blog
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 65
+  text: paylance api versioning post
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 66
+  text: the cartwell monolith article
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 67
+  text: teamhollow pitch and build book
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 68
+  text: orrin on code mistakes you must avoid
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 69
+  text: piet penwick start with work that won't scale
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 70
+  text: the fabled team year
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 71
+  text: no magic lever essay
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 72
+  text: prefer plain technology
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 73
+  text: on plain prose notes
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 74
+  text: the pebble brained developer
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 75
+  text: programming as model making
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 76
+  text: plain beats easy talk
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 77
+  text: porch swing development
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 78
+  text: shape and meaning of computer programs online
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 79
+  text: whittling interpreters
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 80
+  text: the gates to games course
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 81
+  text: a hobby kernel in rust
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 82
+  text: make a tiny redis clone
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 83
+  text: thorvald's guide to network programming
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 84
+  text: the loadable module starter guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 85
+  text: ebpf intro ivor ravensby
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 86
+  text: stack sample charts
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 87
+  text: trust the index friend
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 88
+  text: postgres explain visualizer
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 89
+  text: sql formatting conventions guide
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 90
+  text: duckdb parquet
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 91
+  text: clickhouse vs druid benchmark
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 92
+  text: the frameling user guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 93
+  text: data engineering bootweek
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 94
+  text: dbt best practices
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 95
+  text: airflow alternatives post
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 96
+  text: terraform module structure
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 97
+  text: ansible vault docs
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 98
+  text: homebrew bundle brewfile
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 99
+  text: macos defaults write list
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 100
+  text: larkspur kitchen tomato tart
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 101
+  text: earnest plates pizza dough
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 102
+  text: corwin's reverse sear
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 103
+  text: that ramen broth recipe with chicken feet
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 104
+  text: slow rise bread morning courier
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 105
+  text: sourdough discard crackers
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 106
+  text: pellandro cauliflower
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 107
+  text: the dal recipe from the indian blog
+  label: results
+  hard: false
+  split: dev
+  score: -6
+- id: 108
+  text: thai green curry paste from scratch
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 109
+  text: chocolate chip cookies brown butter
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 110
+  text: pasta carbonara proper
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 111
+  text: french omelette video
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 112
+  text: the knife sharpening guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 113
+  text: cast iron seasoning page
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 114
+  text: tablewise focaccia
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 115
+  text: japanese milk bread
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 116
+  text: kimchi recipe example.org
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 117
+  text: pressure cooker chili
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 118
+  text: banana bread with yogurt
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 119
+  text: lemon drizzle cake
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 120
+  text: the shakshuka one
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 121
+  text: pho recipe
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 122
+  text: mapo tofu
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 123
+  text: sheet pan gnocchi
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 124
+  text: birria tacos
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 125
+  text: pickled red onions
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 126
+  text: homemade ricotta
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 127
+  text: the bagel recipe
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 128
+  text: croissant lamination video
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 129
+  text: paella valenciana
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 130
+  text: tiramisu without eggs
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 131
+  text: that chili crisp recipe
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 132
+  text: four pillars of cooking chart
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 133
+  text: ratio of rice to water chart
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 134
+  text: weeknight dinner list from that newsletter
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 135
+  text: fermentation crock
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 136
+  text: stand mixer comparison
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 137
+  text: the best chef knife review
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 138
+  text: coffee grind size chart
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 139
+  text: plunger brewer recipes
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 140
+  text: zero to 5k plan
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 141
+  text: first barbell program
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 142
+  text: stretching routine for desk workers
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 143
+  text: the zone 2 training article
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 144
+  text: ines warrick hundred year fitness
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 145
+  text: dr fenwick sleep toolkit
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 146
+  text: sleep hygiene checklist
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 147
+  text: mediterranean diet meal plan
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 148
+  text: intermittent fasting study northfield journal
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 149
+  text: vitamin d dosing paper
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 150
+  text: the knee rehab exercises pdf
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 151
+  text: plantar fasciitis stretches
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 152
+  text: posture apps
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 153
+  text: yoga for back pain video
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 154
+  text: calorie calculator
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 155
+  text: macro tracking spreadsheet template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 156
+  text: the deadlift form guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 157
+  text: kettlebell swing tutorial
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 158
+  text: marathon training plan osric penhallow
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 159
+  text: that study about walking 8200 steps
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 160
+  text: mindnook alternatives
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 161
+  text: box breathing
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 162
+  text: the worry ledger
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 163
+  text: adhd productivity tips article
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 164
+  text: blue light glasses review
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 165
+  text: lisbon itinerary 3 days
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 166
+  text: japan rail pass calculator
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 167
+  text: the kyoto temples list
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 168
+  text: packing list carry on only
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 169
+  text: wendell crane italy
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 170
+  text: berthfinder train to istanbul
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 171
+  text: iceland ring road map
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 172
+  text: the patagonia trek blog
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 173
+  text: best coffee shops in mexico city
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 174
+  text: that hostel in porto
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 175
+  text: stayloft alternatives
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 176
+  text: miles maven credit card guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 177
+  text: travel insurance comparison
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 178
+  text: visa requirements schengen page
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 179
+  text: tokyo food tour
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 180
+  text: that hike near interlaken
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 181
+  text: camino de santiago stages
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 182
+  text: road trip playlist
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 183
+  text: national parks pass
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 184
+  text: the jet lag calculator site
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 185
+  text: scotland highlands route
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 186
+  text: vietnam motorbike loop
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 187
+  text: new zealand campervan
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 188
+  text: copenhagen bike map
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 189
+  text: the overnight train to vienna
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 190
+  text: indexers forum three fund portfolio
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 191
+  text: the quiet road to wealth
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 192
+  text: mr thrifty walrus surprisingly plain math
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 193
+  text: roth ira conversion ladder
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 194
+  text: fire calculator
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 195
+  text: that budget spreadsheet template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 196
+  text: envelopr method
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 197
+  text: index funds vs etf article
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 198
+  text: tax loss harvesting guide
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 199
+  text: mortgage amortization calculator
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 200
+  text: the bond ladder post
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 201
+  text: i bonds treasury window
+  label: results
+  hard: false
+  split: train
+  score: 1
+- id: 202
+  text: hsa investing
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 203
+  text: credit score factors page
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 204
+  text: compound interest chart
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 205
+  text: the inner life of money
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 206
+  text: anselm hanley market notes
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 207
+  text: the zorcoin whitepaper
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 208
+  text: paylance founders guide
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 209
+  text: invoice template freelancer
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 210
+  text: beginner woodworking projects
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 211
+  text: dovetail jig plans
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 212
+  text: the guitar chord chart
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 213
+  text: strumwell guitar course
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 214
+  text: fingerstyle tutorial
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 215
+  text: piano scales pdf
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 216
+  text: music theory for laptop producers
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 217
+  text: synthesizer patch basics
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 218
+  text: beatforge shortcuts
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 219
+  text: film photography exposure guide
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 220
+  text: that lens comparison site
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 221
+  text: darkroom chemistry
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 222
+  text: knitting cable pattern
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 223
+  text: crochet amigurumi bear
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 224
+  text: the sourdough starter guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 225
+  text: sewing machine threading video
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 226
+  text: watercolor techniques
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 227
+  text: sketchloom brushes free
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 228
+  text: drawing with the quiet half of the mind
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 229
+  text: chess openings for beginners
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 230
+  text: knightbase puzzles
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 231
+  text: go game tutorial
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 232
+  text: twisty cube beginner method
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 233
+  text: bonsai care juniper
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 234
+  text: houseplants low light
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 235
+  text: tomato companion planting chart
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 236
+  text: raised bed plans
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 237
+  text: composting at home guide
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 238
+  text: beekeeping first year
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 239
+  text: birdwatching app
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 240
+  text: star chart tonight
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 241
+  text: telescope buying guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 242
+  text: 3d printer calibration cube
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 243
+  text: raspberry pi weather station
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 244
+  text: arduino led matrix
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 245
+  text: mechanical keyboard build log
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 246
+  text: hearthhub dashboards
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 247
+  text: that brickworks gear set review
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 248
+  text: board game recommendations forum
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 249
+  text: dungeon master tips blog
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 250
+  text: the slow column on octopuses
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 251
+  text: harbor monthly article about the fungus
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 252
+  text: the meridian piece on loneliness
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 253
+  text: pondering owl procrastination
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 254
+  text: reflections on the race to the bottom
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 255
+  text: the orlick essay on spaced repetition
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 256
+  text: flashwise deck japanese
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 257
+  text: linguabird alternatives
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 258
+  text: kanji study site
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 259
+  text: the essay about tacit knowledge
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 260
+  text: notevault plugins list
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 261
+  text: zettelkasten intro
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 262
+  text: building a backup memory
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 263
+  text: the clear desk method summary
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 264
+  text: the urgent important matrix template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 265
+  text: pomodoro timer site
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 266
+  text: pagebloom templates
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 267
+  text: calendar blocking article
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 268
+  text: focused hours notes
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 269
+  text: the builder's day boss's day
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 270
+  text: that stage talk about vulnerability
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 271
+  text: podcast about the long fall of rome
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 272
+  text: deep time history episodes list
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 273
+  text: slowread reading list
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 274
+  text: the browser extension for reading mode
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 275
+  text: savequill export
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 276
+  text: adwarden filters
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 277
+  text: browser config page tweaks
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 278
+  text: keyboard shortcuts macos
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 279
+  text: launchwisp extensions
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 280
+  text: quickbutler workflows
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 281
+  text: terminal color schemes
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 282
+  text: font for coding
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 283
+  text: the monospace font comparison
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 284
+  text: design systems gallery
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 285
+  text: tidying ui tips
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 286
+  text: color palette generator
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 287
+  text: the typography scale tool
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 288
+  text: drawtide auto layout
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 289
+  text: icon set free svg
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 290
+  text: photomeadow alternatives
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 291
+  text: the logo design process post
+  label: results
+  hard: false
+  split: train
+  score: -6
+- id: 292
+  text: landing page examples
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 293
+  text: copywriting formulas
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 294
+  text: cold email templates
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 295
+  text: resume template latex
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 296
+  text: system design starter notes
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 297
+  text: puzzlerank patterns
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 298
+  text: salary negotiation by mallory quist
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 299
+  text: the remote work handbook
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 300
+  text: forgely remote playbook
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 301
+  text: one on one questions list
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 302
+  text: engineering ladder template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 303
+  text: postmortem template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 304
+  text: adr template gitmoor
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 305
+  text: rfc template example.net
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 306
+  text: readme template
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 307
+  text: maintain a change journal
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 308
+  text: three number versioning spec
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 309
+  text: structured commit messages
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 310
+  text: sourdouhg hydration calc
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 311
+  text: kubernets ingress
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 312
+  text: that docker thing with layers
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 313
+  text: the article w/ the graphs about housing
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 314
+  text: housing affordability chart blog
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 315
+  text: code.example.org/me/dotfiles
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 316
+  text: docs.example.org api
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 317
+  text: example.net recipes lasagna
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 318
+  text: streamhall video bread scoring
+  label: results
+  hard: false
+  split: dev
+  score: 0
+- id: 319
+  text: the podcast episode with the sleep scientist
+  label: results
+  hard: false
+  split: dev
+  score: -3
+- id: 320
+  text: pdf on stoicism
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 321
+  text: musings of an old emperor translation
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 322
+  text: the bike fit guide
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 323
+  text: tubeless tire setup
+  label: results
+  hard: false
+  split: train
+  score: 0
+- id: 324
+  text: gravel bike review
+  label: results
+  hard: false
+  split: train
+  score: -3
+- id: 325
+  text: how do I rebalance a kafka consumer group without downtime?
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 326
+  text: why does postgres need vacuum?
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 327
+  text: what's the difference between quorvane and paxos?
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 328
+  text: how does rust's borrow checker handle loops?
+  label: answer
+  hard: false
+  split: dev
+  score: 4
+- id: 329
+  text: when should I use a bloom filter?
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 330
+  text: is sqlite good enough for a production web app?
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 331
+  text: what causes a kubernetes pod to get OOMKilled?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 332
+  text: how do I squash commits after pushing?
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 333
+  text: why is my docker build so slow?
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 334
+  text: what does the nine pillar app say about config?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 335
+  text: how do transformers handle long context?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 336
+  text: what's a good learning rate for fine tuning?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 337
+  text: how do I set up https on nginx?
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 338
+  text: why do people say jwt is bad for sessions?
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 339
+  text: what are the main points of prefer plain technology?
+  label: answer
+  hard: false
+  split: dev
+  score: 6
+- id: 340
+  text: how does consistent hashing work?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 341
+  text: what are crdts used for?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 342
+  text: how do I make my website load faster?
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 343
+  text: what is the best way to structure a terraform repo?
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 344
+  text: how does wireguard compare to openvpn?
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 345
+  text: how do i keep my sourdough starter alive while traveling
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 346
+  text: how long to rest a steak
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 347
+  text: what temp for medium rare pork
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 348
+  text: why did my bread come out dense
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 349
+  text: how much salt in pasta water
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 350
+  text: can i freeze cooked rice
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 351
+  text: what can i substitute for buttermilk
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 352
+  text: how do i fix a broken hollandaise
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 353
+  text: what's the ratio for a basic vinaigrette
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 354
+  text: why does my cast iron rust
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 355
+  text: explain the cap theorem
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 356
+  text: explain how dns resolution works
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 357
+  text: compare postgres and mysql for analytics
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 358
+  text: compare the three fund portfolio with a target date fund
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 359
+  text: summarize what i saved about intermittent fasting
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 360
+  text: summarize the arguments for offline-owned software
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 361
+  text: list the main ways to speed up a python script
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 362
+  text: list the steps for seasoning cast iron
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 363
+  text: give me an overview of zone 2 training
+  label: answer
+  hard: false
+  split: train
+  score: 8
+- id: 364
+  text: tell me what the quorvane paper says about leader election
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 365
+  text: walk me through setting up a roth ira
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 366
+  text: outline a three day itinerary for lisbon
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 367
+  text: break down the pros and cons of renting vs buying
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 368
+  text: describe how a bloom filter works
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 369
+  text: recommend a beginner woodworking project
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 370
+  text: suggest a weeknight dinner with chickpeas
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 371
+  text: help me plan a zero to 5k schedule
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 372
+  text: remind me what dr fenwick says about morning light
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 373
+  text: sum up the debate on seed oils
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 374
+  text: contrast index funds and etfs
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 375
+  text: how did my interests change since last spring
+  label: answer
+  hard: false
+  split: train
+  score: 6
+- id: 376
+  text: what was i into two years ago
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 377
+  text: what topics do i save the most
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 378
+  text: when did i stop bookmarking recipes
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 379
+  text: has my interest in rust grown
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 381
+  text: all my articles on sleep
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 384
+  text: anything on tax loss harvesting
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 386
+  text: evidence that intermittent fasting works
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 387
+  text: does cold exposure actually boost immunity
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 388
+  text: is rust really faster than go
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 389
+  text: the case for monoliths
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 390
+  text: arguments against microservices
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 391
+  text: is the 10000 steps thing a myth
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 392
+  text: does what i saved show that remote work is more productive
+  label: answer
+  hard: false
+  split: train
+  score: 6
+- id: 395
+  text: best time to visit japan for cherry blossoms
+  label: answer
+  hard: false
+  split: train
+  score: 1
+- id: 396
+  text: how many days in kyoto is enough
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 397
+  text: tipping etiquette in japan, what's expected
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 398
+  text: do i need a visa for vietnam
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 399
+  text: cheapest way to get from lisbon to porto
+  label: answer
+  hard: false
+  split: dev
+  score: 1
+- id: 400
+  text: is the japan rail pass worth it
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 401
+  text: what to pack for iceland in october
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 402
+  text: how to avoid jet lag flying east
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 403
+  text: which neighborhoods in mexico city are safest to stay in
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 404
+  text: how early to get to the airport for international flights
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 405
+  text: how much should i have in an emergency fund
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 406
+  text: roth vs traditional ira which is better for me
+  label: answer
+  hard: false
+  split: train
+  score: 1
+- id: 407
+  text: what is a good savings rate for early retirement
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 408
+  text: how does tax loss harvesting work
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 409
+  text: should i pay off my mortgage early or invest
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 410
+  text: what's the 4 percent rule
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 411
+  text: how do i bucket my savings for a house down payment
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 412
+  text: are i bonds still a good deal
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 413
+  text: how to calculate my fire number
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 414
+  text: what fees should i look for in an index fund
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 415
+  text: how much protein do i need per day
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 416
+  text: what does zone 2 heart rate mean
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 417
+  text: how to fix plantar fasciitis
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 418
+  text: why do i wake up at 3am
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 419
+  text: what are the best stretches for lower back pain
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 420
+  text: how long should a nap be
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 421
+  text: is creatine safe to take daily
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 422
+  text: how to start running after a long break
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 423
+  text: what are the symptoms of vitamin d deficiency
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 424
+  text: how to build a sleep routine
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 425
+  text: how do i tune a guitar without a tuner
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 426
+  text: what's the easiest way to learn chords
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 427
+  text: how do i calibrate my 3d printer bed
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 428
+  text: why are my seedlings leggy
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 429
+  text: when to repot a bonsai
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 430
+  text: how to start knitting socks
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 431
+  text: what's the difference between film and digital exposure
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 432
+  text: how do i choose a first telescope
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 434
+  text: what chess opening should a beginner learn
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 435
+  text: what did that article about tacit knowledge argue
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 436
+  text: what were the main lessons from the forgely database incident
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 437
+  text: what does the dawn paper say about spanner's truetime
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 438
+  text: who invented the quorvane algorithm
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 439
+  text: where does kubernetes store secrets
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 440
+  text: which is better for side projects, hostwick or deploya
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 441
+  text: what's the takeaway from the fabled team year
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 442
+  text: what makes a good one on one
+  label: answer
+  hard: false
+  split: train
+  score: -1
+- id: 443
+  text: how do other teams run postmortems
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 444
+  text: what goes into a good adr
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 445
+  text: why do my cookies spread too much
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 446
+  text: how do i get crispy tofu
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 447
+  text: what's the secret to fluffy pancakes
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 448
+  text: how to make ramen eggs
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 449
+  text: can you proof dough in the fridge overnight
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 450
+  text: how long does kimchi take to ferment
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 451
+  text: what knife should i buy first
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 452
+  text: how do i store fresh herbs
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 453
+  text: what's the best way to reheat pizza
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 454
+  text: is it safe to eat raw cookie dough
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 455
+  text: how to set up a home network with vlans
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 456
+  text: how does hearthhub talk to zigbee devices
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 457
+  text: what raspberry pi should i buy for a media server
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 458
+  text: how can i back up my photos automatically
+  label: answer
+  hard: false
+  split: dev
+  score: 6
+- id: 459
+  text: why is my wifi slow in one room
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 460
+  text: how do i move my dotfiles to a new mac
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 462
+  text: how do i write a good readme
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 463
+  text: what makes a good commit message
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 464
+  text: how should i version my api
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 465
+  text: explain attention like i'm five
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 466
+  text: explain why the sky is blue
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 467
+  text: explain the difference between latency and throughput
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 468
+  text: compare kafka and rabbitmq
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 469
+  text: compare duckdb with sqlite for analytics
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 470
+  text: compare notevault and pagebloom for notes
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 471
+  text: summarize the inner life of money
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 472
+  text: summarize what i know about cast iron
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 473
+  text: what are the key ideas in focused hours
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 474
+  text: what does the clear desk method say about weekly reviews
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 475
+  text: sourdough hydration for beginners?
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 476
+  text: kafka exactly once semantics?
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 477
+  text: best lens for street photography?
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 478
+  text: tokyo or osaka for a first trip?
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 479
+  text: index funds or real estate?
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 480
+  text: mortgage refinance worth it now?
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 481
+  text: creatine timing?
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 482
+  text: cold brew ratio?
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 483
+  text: zone 2 vs hiit for fat loss?
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 484
+  text: postgres or mongo for a new app?
+  label: answer
+  hard: false
+  split: train
+  score: 0
+- id: 485
+  text: go vs rust for a cli, which should i pick
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 486
+  text: react vs htmx for a small app, thoughts
+  label: answer
+  hard: false
+  split: train
+  score: 1
+- id: 487
+  text: does a plunger brewer taste better than a french press
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 488
+  text: should i get a pagewing or a leafbook
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 489
+  text: roth or traditional 401k for a high earner
+  label: answer
+  hard: false
+  split: dev
+  score: 1
+- id: 490
+  text: are trail runners better than hiking boots for long hikes
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 491
+  text: lumora or kestrelcam for someone who likes film colors
+  label: answer
+  hard: false
+  split: train
+  score: 0
+- id: 492
+  text: which espresso machine under 500 is best
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 493
+  text: difference between baking soda and baking powder
+  label: answer
+  hard: false
+  split: train
+  score: 1
+- id: 494
+  text: what's the difference between a crdt and operational transform
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 496
+  text: in which year did i save the most about travel
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 497
+  text: what was i into in 2021
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 498
+  text: how much stuff about knitting did i save
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 499
+  text: what have i got on home networking
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 500
+  text: what did i save about lisbon
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 502
+  text: everything on quorvane and paxos
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 503
+  text: all the recipes i've saved with chickpeas
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 504
+  text: every article i have about stoicism
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 505
+  text: why did the roman republic fall
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 506
+  text: how did the printing press change europe
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 507
+  text: what caused the 2008 financial crisis
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 508
+  text: why are housing prices so high
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 509
+  text: how does inflation affect bonds
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 510
+  text: what is the gut microbiome
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 511
+  text: why do octopuses have three hearts
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 512
+  text: how do bees choose a new hive
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 513
+  text: what makes a good habit stick
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 514
+  text: why is procrastination so hard to beat
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 515
+  text: is it bad to run every day
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 516
+  text: does coffee dehydrate you
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 517
+  text: can you learn a language in your sleep
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 518
+  text: is a standing desk worth it
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 519
+  text: does the pomodoro technique work
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 520
+  text: is it worth learning emacs in 2026
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 521
+  text: can i use sqlite with multiple writers
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 522
+  text: does go have generics now
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 523
+  text: is zig ready for production
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 524
+  text: are mechanical keyboards better for typing
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 525
+  text: which programming font is easiest on the eyes
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 526
+  text: which note taking method suits research
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 527
+  text: what should i read after the fabled team year
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 528
+  text: what's a good first synth
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 529
+  text: which board games work for two players
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 530
+  text: what are good low light houseplants
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 531
+  text: which camera settings for night sky photos
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 532
+  text: what beans for a pour over
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 533
+  text: what should i bring on the camino
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 534
+  text: which hike in patagonia is best for beginners
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 535
+  text: plan a weekend in copenhagen on a budget
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 536
+  text: what are the steps to start beekeeping
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 537
+  text: how to prepare for a system design interview
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 538
+  text: how to negotiate a raise
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 539
+  text: how to write a cold email that gets replies
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 540
+  text: what to ask in a one on one with my manager
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 541
+  text: how to run a good retrospective
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 542
+  text: how to onboard a new engineer
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 543
+  text: how to write a postmortem
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 544
+  text: ways to reduce screen time that actually stick
+  label: answer
+  hard: false
+  split: train
+  score: 0
+- id: 545
+  text: what's the right feeding schedule for a sourdough starter
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 546
+  text: how long do soft boiled eggs take
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 547
+  text: what temperature should green tea be brewed at
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 548
+  text: how do you make carbonara creamy without cream
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 549
+  text: what are the signs of overtraining
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 550
+  text: how many rest days per week for lifting
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 551
+  text: why do my knees hurt after running
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 552
+  text: how do i improve my vo2 max
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 553
+  text: what foods are high in magnesium
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 554
+  text: does magnesium help with sleep
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 555
+  text: how to read a nutrition label
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 556
+  text: what's the evidence on seed oils
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 557
+  text: how do noise cancelling headphones work
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 558
+  text: how does gps work
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 559
+  text: how do vaccines train the immune system
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 560
+  text: why do we dream
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 561
+  text: how do black holes evaporate
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 562
+  text: what is quantum entanglement in simple terms
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 563
+  text: how are rainbows formed
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 564
+  text: what makes sourdough sour
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 565
+  text: what do my saved pages say about learning japanese
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 566
+  text: according to what i saved, how should i taper before a marathon
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 567
+  text: from my bookmarks, what's the consensus on standing desks
+  label: answer
+  hard: false
+  split: dev
+  score: 5
+- id: 568
+  text: what are the common tips across my productivity articles
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 569
+  text: what did i save that explains kubernetes networking
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 570
+  text: what do my notes say about the three fund portfolio
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 571
+  text: based on my saved recipes, what can i make with leeks
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 572
+  text: what advice do my travel articles give about tokyo
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 573
+  text: what themes come up most in my saved essays
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 574
+  text: what have i learned about sleep from my bookmarks
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 575
+  text: how many calories does a 5k burn
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 576
+  text: what's the population of iceland
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 577
+  text: when was the zorcoin whitepaper published
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 578
+  text: who wrote the inner life of money
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 579
+  text: where does the camino de santiago start
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 580
+  text: what year did kubernetes launch
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 581
+  text: how tall is mount fuji
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 582
+  text: how far is porto from lisbon
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 583
+  text: what's the trick with exchange rates on travel cards
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 584
+  text: how do i avoid foreign transaction fees
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 585
+  text: how to fix a leaking faucet
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 586
+  text: how do i unclog a drain without chemicals
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 587
+  text: what's the best way to paint a room fast
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 588
+  text: how do i patch drywall
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 589
+  text: how to choose a mattress
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 590
+  text: how do i get rid of fruit flies
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 591
+  text: how do i clean a cast iron pan after cooking eggs
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 593
+  text: what's a good way to organize a garage
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 594
+  text: how do i descale a kettle
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 595
+  text: teach me the basics of music theory
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 596
+  text: explain sharpe ratio
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 597
+  text: explain the borrow checker with an example
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 598
+  text: describe the main features of the mediterranean diet
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 599
+  text: summarize the debate about remote work
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 600
+  text: list good beginner chess openings
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 601
+  text: give me tips for night photography
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 602
+  text: tell me about the history of the camino
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 603
+  text: explain kafka partitions and keys
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 604
+  text: compare zone 2 and threshold training
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 605
+  text: i keep forgetting what i read, how do i fix that
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 606
+  text: my sourdough is too sour, what am i doing wrong
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 607
+  text: my plants keep dying, what's wrong
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 608
+  text: my react app rerenders too much, why
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 609
+  text: my postgres queries got slow after an upgrade, why
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 610
+  text: i want to learn piano as an adult, where do i start
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 611
+  text: i'm going to japan in april, what should i know
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 612
+  text: i have 30 minutes for dinner, what can i cook with eggs and rice
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 613
+  text: my back hurts from sitting, what helps
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 614
+  text: i want to retire at 50, is that realistic
+  label: answer
+  hard: false
+  split: train
+  score: 4
+- id: 615
+  text: what's the consensus on microservices vs monoliths
+  label: answer
+  hard: false
+  split: train
+  score: 5
+- id: 616
+  text: what are the tradeoffs of event sourcing
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 617
+  text: what are the downsides of graphql
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 618
+  text: pros and cons of server side rendering, explained
+  label: answer
+  hard: false
+  split: dev
+  score: 1
+- id: 619
+  text: what are the pros and cons of a heat pump
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 620
+  text: is it cheaper to rent or buy in a big city
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 621
+  text: how do index funds make money
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 622
+  text: what happens if i miss a credit card payment
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 623
+  text: how long does it take to build credit
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 624
+  text: how does compound interest work
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 625
+  text: how do i convert grams of flour to cups
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 626
+  text: what does al dente actually mean
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 627
+  text: why does bread go stale
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 628
+  text: how do i make my coffee less bitter
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 629
+  text: what is umami
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 630
+  text: can i use olive oil for high heat
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 631
+  text: why rest dough before rolling
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 632
+  text: what makes a good knife steel
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 633
+  text: how long does homemade stock keep
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 634
+  text: what's the safest way to thaw chicken
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 635
+  text: what should i know before adopting a dog
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 636
+  text: how do i teach a puppy to sit
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 637
+  text: what are the best indoor exercises for cats
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 638
+  text: how do i get my toddler to sleep
+  label: answer
+  hard: false
+  split: dev
+  score: 3
+- id: 639
+  text: what are good questions to ask a pediatrician
+  label: answer
+  hard: false
+  split: dev
+  score: 2
+- id: 640
+  text: how much screen time is ok for kids
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 641
+  text: what's a fun science project for a ten year old
+  label: answer
+  hard: false
+  split: train
+  score: 2
+- id: 642
+  text: how do i help my kid learn to read
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 643
+  text: what's the best way to learn to swim as an adult
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 644
+  text: how do i start meditating
+  label: answer
+  hard: false
+  split: train
+  score: 3
+- id: 645
+  text: what shape is your callback
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 646
+  text: how to write a typo guesser
+  label: results
+  hard: true
+  split: train
+  score: 3
+- id: 647
+  text: how to do distributed locking
+  label: results
+  hard: true
+  split: dev
+  score: 3
+- id: 648
+  text: what each coder ought to grasp about ram
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 649
+  text: why you should never pick a document store
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 650
+  text: is software engineering dead blog post
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 651
+  text: how i stopped fretting and made peace with the monolith
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 652
+  text: do you really need kubernetes
+  label: results
+  hard: true
+  split: train
+  score: 5
+- id: 653
+  text: what happens when you press enter in the address bar
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 654
+  text: how we grew postgres to 8 million users
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 655
+  text: why i quit my job at big tech post
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 656
+  text: what i wish i knew before buying a house article
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 657
+  text: how to make the perfect pizza video
+  label: results
+  hard: true
+  split: dev
+  score: 0
+- id: 658
+  text: how to cook a steak the earnest plates way
+  label: results
+  hard: true
+  split: dev
+  score: 3
+- id: 659
+  text: the how to boil an egg chart
+  label: results
+  hard: true
+  split: dev
+  score: -2
+- id: 660
+  text: what is a monad blog post with lunchboxes
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 661
+  text: explain cmdpad
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 662
+  text: explain inkstrip
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 663
+  text: compare flights site
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 664
+  text: list of free hobby apis
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 665
+  text: summarize bot browser extension
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 666
+  text: 'ask devboard: what are you working on'
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 667
+  text: ask devboard who is hiring december
+  label: results
+  hard: true
+  split: dev
+  score: 0
+- id: 668
+  text: how vantrel built great managers (project lantern)
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 669
+  text: where's the article about the octopus that escaped
+  label: results
+  hard: true
+  split: dev
+  score: -1
+- id: 670
+  text: which site had the free svg icons
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 671
+  text: what was that blog with the sourdough calculator
+  label: results
+  hard: true
+  split: train
+  score: -4
+- id: 672
+  text: find the post where he explains vacuum
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 673
+  text: is it time to leave nimbara?
+  label: results
+  hard: true
+  split: train
+  score: 4
+- id: 674
+  text: will it scale meme article
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 675
+  text: how to charm colleagues and sway rooms pdf
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 676
+  text: how to keep linked notes book
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 677
+  text: how to read a hard book by ostrander
+  label: results
+  hard: true
+  split: dev
+  score: 3
+- id: 678
+  text: what lifted you won't carry you further
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 679
+  text: why the body rests book review
+  label: results
+  hard: true
+  split: dev
+  score: -1
+- id: 680
+  text: what i think about when i think about cycling
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 681
+  text: how to reset your outlook rendell
+  label: results
+  hard: true
+  split: train
+  score: 3
+- id: 682
+  text: who's whimsical guide to ruby
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 683
+  text: learn haskell with cartoon lambdas
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 684
+  text: what the dickens python
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 685
+  text: you may skip the dom library
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 686
+  text: you can go without a framework
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 687
+  text: is it plant based app
+  label: results
+  hard: true
+  split: dev
+  score: -1
+- id: 688
+  text: can i ship flexbox gap
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 689
+  text: can i ship css :has
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 690
+  text: how many satellites are overhead right now site
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 691
+  text: where the heck is dorrit video
+  label: results
+  hard: true
+  split: train
+  score: -4
+- id: 692
+  text: what's my public address
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 693
+  text: is the site down for all of us
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 694
+  text: how strong is my passphrase site
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 695
+  text: grid3names
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 696
+  text: how paylance designs apis talk
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 697
+  text: why chatterly moved from go to rust
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 698
+  text: how drawtide syncs edits between cursors
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 699
+  text: how we halved our cloud bill
+  label: results
+  hard: true
+  split: dev
+  score: 2
+- id: 700
+  text: what we learned from a year of on call
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 701
+  text: lessons learned migrating to kubernetes article
+  label: results
+  hard: true
+  split: train
+  score: -3
+- id: 702
+  text: what i learned from writing 100 blog posts
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 703
+  text: tell me about yourself interview answer examples page
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 705
+  text: how to fold a fitted sheet video
+  label: results
+  hard: true
+  split: train
+  score: 0
+- id: 706
+  text: how to tie a bowline animated
+  label: results
+  hard: true
+  split: train
+  score: 3
+- id: 707
+  text: how to solder video
+  label: results
+  hard: true
+  split: dev
+  score: 0
+- id: 708
+  text: 'show devboard: the thing with the tiny database'
+  label: results
+  hard: true
+  split: dev
+  score: 0
+- id: 709
+  text: why is the sky blue explainer with the nice diagrams
+  label: results
+  hard: true
+  split: dev
+  score: 3
+- id: 710
+  text: remember that thread about sleep debt?
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 711
+  text: where did i see the cheap flights tip
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 712
+  text: which article compared the three fund portfolio with target date funds
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 713
+  text: how does git store commits (the animated one)
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 714
+  text: why does my code work? sticker shop
+  label: results
+  hard: true
+  split: train
+  score: 5
+- id: 715
+  text: what is the meaning of life sci fi novel quote page
+  label: results
+  hard: true
+  split: train
+  score: -1
+- id: 716
+  text: who's recruiting remote job board
+  label: results
+  hard: true
+  split: train
+  score: 2
+- id: 717
+  text: should you use a database as a queue post
+  label: results
+  hard: true
+  split: dev
+  score: -1
+- id: 718
+  text: can you grow rich gently blog
+  label: results
+  hard: true
+  split: dev
+  score: -1
+- id: 719
+  text: how to feel content at the office book
+  label: results
+  hard: true
+  split: dev
+  score: 0
+- id: 720
+  text: sourdough starter feeding ratio
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 721
+  text: internal temp chicken thighs
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 722
+  text: rice to water ratio for basmati
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 723
+  text: lisbon best month weather
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 724
+  text: kyoto vs osaka as a base
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 725
+  text: 4 percent rule still valid
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 726
+  text: protein per kg bodyweight
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 727
+  text: creatine loading necessary
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 728
+  text: vitamin d dose winter
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 729
+  text: jet lag tips eastbound
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 730
+  text: kafka partitions how many
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 731
+  text: postgres max connections sensible number
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 732
+  text: go generics performance cost
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 733
+  text: rust async runtime choice
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 734
+  text: sqlite concurrent writes limits
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 735
+  text: docker image size reduce tips
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 736
+  text: nginx vs caddy for a home server
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 737
+  text: quorvane leader election timeout value
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 738
+  text: bloom filter false positive rate formula
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 739
+  text: transformer context length tradeoffs
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 740
+  text: espresso tastes sour fix
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 741
+  text: cast iron after tomatoes ok
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 742
+  text: soft eggs minutes
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 743
+  text: pasta water salt amount
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 744
+  text: dough proofing in fridge how long
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 745
+  text: emergency fund size
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 746
+  text: mortgage overpay or invest
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 747
+  text: roth conversion this year worth it
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 748
+  text: fire number for 40k spending
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 749
+  text: hsa vs 401k priority
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 750
+  text: knee pain after running cause
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 751
+  text: lower back stretches for desk days
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 752
+  text: ideal nap length
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 753
+  text: 3am wakeups reason
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 754
+  text: zone 2 heart rate calculation
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 755
+  text: easiest first guitar chords
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 756
+  text: bonsai repotting season
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 757
+  text: tomato leaves yellow cause
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 758
+  text: snake plant watering frequency
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 759
+  text: telescope aperture for planets
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 760
+  text: my interests over time
+  label: answer
+  hard: true
+  split: train
+  score: 5
+- id: 761
+  text: my bookmarking lately vs last year
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 762
+  text: things i saved on stoicism
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 763
+  text: stuff about burnout from my library
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 764
+  text: overview of my running articles
+  label: answer
+  hard: true
+  split: train
+  score: 8
+- id: 765
+  text: takeaways from the fabled team year
+  label: answer
+  hard: true
+  split: train
+  score: 3
+- id: 766
+  text: key points of prefer plain technology
+  label: answer
+  hard: true
+  split: train
+  score: 3
+- id: 767
+  text: gist of the quorvane paper
+  label: answer
+  hard: true
+  split: dev
+  score: 3
+- id: 768
+  text: tl;dr offline-owned software
+  label: answer
+  hard: true
+  split: dev
+  score: 3
+- id: 769
+  text: main arguments in focused hours
+  label: answer
+  hard: true
+  split: dev
+  score: 3
+- id: 770
+  text: summary of what i bookmarked on japan
+  label: answer
+  hard: true
+  split: train
+  score: 5
+- id: 771
+  text: common advice across my productivity links
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 772
+  text: consensus on standing desks
+  label: answer
+  hard: true
+  split: train
+  score: 3
+- id: 773
+  text: seed oils evidence
+  label: answer
+  hard: true
+  split: train
+  score: 3
+- id: 774
+  text: stretching before running worth it
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 775
+  text: cold showers benefits real or not
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 776
+  text: remote work productivity data
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 777
+  text: monolith vs microservices for a small team
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 778
+  text: htmx good fit for dashboards
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 779
+  text: notevault vs pagebloom for research
+  label: answer
+  hard: true
+  split: dev
+  score: 1
+- id: 780
+  text: carbonara eggs scrambling fix
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 781
+  text: japan rail pass worth it for 10 days
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 782
+  text: visa for vietnam as a us citizen
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 783
+  text: tipping in portugal
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 784
+  text: plantar fasciitis healing time
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 785
+  text: starter smells like acetone
+  label: answer
+  hard: true
+  split: train
+  score: 0
+- id: 786
+  text: bread dense reason
+  label: answer
+  hard: true
+  split: train
+  score: 1
+- id: 787
+  text: kombucha second fermentation time
+  label: answer
+  hard: true
+  split: dev
+  score: 0
+- id: 788
+  text: quorvane vs paxos in short
+  label: answer
+  hard: true
+  split: dev
+  score: 2
+- id: 789
+  text: what i saved about knitting
+  label: answer
+  hard: true
+  split: dev
+  score: 3

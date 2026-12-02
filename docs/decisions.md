@@ -18839,6 +18839,331 @@ the first ask, as any restart does: one check, a few seconds. The
 developer's answer books are keyed by the prompts: books recorded under
 the old wording no longer replay, and attempt 7 recorded new ones.
 
+## Dashboard: one box that searches and answers
+
+**Decision:** the search page's Search | Ask switch goes, and its one box
+does both, as a web search engine's does. Enter shows the results, and
+above them the answer: started by itself for a search whose words read as
+a question, offered a button away for any other. The rest of this entry
+is written with the change; the bars below came first.
+
+### The bars (written before the timing and the browser check)
+
+This subsection is committed alone, before the flow is timed on a copy of
+the library and before the browser check. The parity of the word rules'
+port and its rates on the synthetic set (bars 1 and 2) were computed
+while the port was written, against the same bars, set by the owner
+before any of it: both are deterministic checks of code against a fixed
+script and a fixed set, and are run again by the tests.
+
+1. **Parity.** Go's score equals the measurement's script's on every one
+   of the 1,413 inputs it scored, or each difference is explained.
+2. **Rates on the synthetic set's dev split,** at the threshold: at most
+   13 wrong starts among its 120 searches a page serves (10.8 per 100)
+   and at most 6 misses among its 117 an answer serves (5.1 per 100), the
+   measured rates as ceilings, held by a test.
+3. **The flow, timed** on a scratch daemon built from the branch over a
+   `.backup` copy of the operator's library, on the measurement's 30
+   searches, doing what the page does: Enter's page (htmx, `understand=1`),
+   then `POST /v1/ask` with the page's plan, then the rerank follow-up once
+   the answer has ended. Warm:
+   - first token from Enter: p50 ≤ 6 s and p95 ≤ 10 s;
+   - the results page: p50 ≤ 1.5 s (main measured 1.23 s);
+   - no answer overlaps a rerank call, by their timestamps.
+
+   Cold numbers are reported beside them, with no bar.
+4. **The browser check,** headless Chrome over the API's test fakes, at
+   1440 and 390 px in both themes: a question answers by itself above the
+   results; a lookup shows the button, and the button answers; a reload,
+   back, forward and another site's link each send no `POST /v1/ask`,
+   counted; a keystroke during an answer aborts it; a refusal is one line;
+   a long answer is clamped and Show more opens it, long and right-to-left
+   text included; the example questions fill the box and answer; focus
+   reaches the button, Show more and the citations; the answer is
+   announced once. Every check passes.
+
+**What follows a miss.** A bar that fails is reported here and in the
+PR as it is, and the work stops for the owner to decide.
+
+### Why word rules decide
+
+A measurement before this change (2026-12-01, on main) compared three
+ways to decide whether a search's answer starts by itself: R, word rules
+over the search's text; E, a logistic fit on the query's embedding; and
+Y, a yes/no question to a writing model (gemma4:26b, gemma4:12b,
+qwen3:4b-instruct). The labels were "results" (the page itself serves
+the search) or "answer" (a short answer from the person's pages does).
+Each decider's threshold was picked on a synthetic set written before any
+real search was read (790 searches, split by id into 553 train and 237
+dev). At its balanced threshold (score ≥ 1):
+
+- **R** missed none of the 11 wanted answers among the owner's own 51
+  graded searches and wrongly started 1 of their 31 lookups; it started
+  all 40 Ask questions and 157 of 160 routing questions; its pooled AUC
+  over every private set was 0.991, against 0.986 to 0.992 for the three
+  Y models. On synthetic dev it wrongly starts 10.8 per 100 lookups and
+  misses 5.1 per 100 answers; on its held-out train half, 8.2 and 11.4.
+- **E** missed 27 to 33 in 100 real questions: its synthetic training
+  data, short and lower-case, doesn't carry over to real questions.
+- **Y** was the most precise on lookups, but missed questions about the
+  whole library unless combined with RouteFor's routes, and put a model
+  call on the shared gemma4:26b at every Enter, behind the planner and
+  any answer or rerank in flight.
+
+R costs microseconds, waits in no model's queue and gives the same answer
+every time, the design rule of `ask.RouteFor`, whose route it reuses (a
+route other than the answer adds 3). Its misses are the known limit of
+any decider that reads the text alone: about 9 in 100 known-item lookups
+start wrongly, 25 of those 35 page titles that are themselves questions
+or how-tos (Y-26b starts 23% of them too). A wrong start holds the writer
+for about 4 to 5 s, and on a page that was read the answer mostly names
+and describes the page (useful for 23 of 31 search-eval lookups); on a
+dead or failed page it is "None of your saved pages answers this.",
+which the box shows as one line.
+
+`ask.AutoScore` ports the measurement's script exactly, on its words as
+Python lowercases them and its patterns' `\b` and `\s` as Python reads
+them (a letter outside ASCII is a word's), so the port agrees with the
+script on every input. Its word lists are English: a question in another
+language starts on its "?" alone, and is otherwise offered. `ask.auto`
+chooses the rule (`questions`, the default), every search (`always`) or
+none (`off`); the page reads it from the daemon's config, never a model.
+
+**Parity, measured.** Go's score equals the script's on all 1,413 inputs
+of the measurement (100%), and on 30,000 generated edge inputs (non-ASCII
+letters beside the words, Python's whitespace, separators at the ends,
+"İ"). `testdata/auto.yaml` holds the synthetic set, less the 12 items
+(all in train) that share a four-word phrase with a private query, each
+with the script's score: `TestAutoScore_Script` holds the port to it, and
+`TestAutoScore_Rates` holds R's dev rates at the threshold to the measured
+ones, 13 of 120 and 6 of 117, as ceilings. Written blind, the set still
+named real people, works, sites, companies and apps, as made-up searches
+do, and a person's library may hold the pages they name, so each was
+replaced with an invented name (225 items, one of them reworded instead
+off a private query's four-word phrase), keeping the words R reads:
+every item's score, Go's and the script's, is as it was, and so are the
+dev rates. Technologies (postgres, kafka, rust), places, foods and
+methods in general use are common nouns, not names of pages, and stay.
+
+### The page
+
+**Enter shows the results, the answer above them.** Every page with a
+query carries a cue in `#results` (`ui.AnswerOffer`): its question, the
+plan it searched by as the JSON `POST /v1/ask` takes, its type, whether
+the ask may understand the question itself, and whether the answer
+starts by itself. `box.js` reads it as htmx swaps in the form's own
+request, Enter's, and starts the answer or offers it a button away; as a
+page loads it only offers it. The region sits above the results, outside
+their live region, at every width: an answer under ten results would be
+off the screen.
+
+**Never on a reload.** Go sets the cue's start only for htmx's request of
+the form's submit that asked the planner (`understand=1`, the dashboard's
+own, `selfStarted`), for the first page, and not for htmx restoring a
+page from history; every other page offers. A reload, back and forward
+load the plan's address htmx pushed, never Enter's; another site's link
+asks no planner; a browser's guess that would plan is declined first; a
+keystroke, a later page, a type, a chip, an order's or a plan's address
+and an old Ask address (`?mode=ask`, which now searches its words) each
+plan nothing. Starting on any of them would let a reload, Back or another
+site's link load a model of gigabytes, as the old Ask mode's rule said.
+`box.js` adds its own guard: it starts an answer only in its listener for
+the form's swap, under the cue's word, and the page's load only offers.
+`TestUI_AnswerNeverStartsByItself` holds each case; `TestBoxScript` holds
+the script's rules, each mutation of them failing it.
+
+**The answer reuses the search.** It is asked with the page's plan and
+type and `rerank: false`, so the planner is never asked twice for one
+Enter; a page that asked the planner and got no plan sends
+`understand: false`. Only a page that searched its words without the
+planner (a typed or reloaded words address) lets the ask understand the
+question, the first planner call for it.
+
+**The answer first, then the rerank.** An understood page's follow-up
+reranks its head with the same gemma4:26b the answer is written with, one
+request at a time. The measurement timed both orders on 30 searches:
+rerank first delayed the first token by about 3.3 s on the third of
+searches that rerank (6.92 s p50 against 3.61 s), while answer first put
+the reordered results 3.7 s later (8.54 s p50 from Enter), under an
+answer already being read. So `ask.js` refuses the follow-up's request as
+htmx confirms it while an answer is written, and sends it (`curio:rerank`,
+a second trigger of the follow-up) once the answer ends, done, refused or
+failed, or 25 s after it was held, whichever comes first: the daemon's
+heartbeat keeps a stalled answer's stream alive up to
+`ask.timeout_seconds`, and the order shouldn't wait that long (25 s is
+over three times the measured p95 from Enter to an answer's end). An
+answer the person stopped sends it once the page has settled, a second
+on, past the box's 400 ms, if the page is still its own: a search the stop
+began replaces the page, or, in flight, drops the follow-up (hx-sync),
+while the same words typed again search nothing and leave the page as it
+was. A page restored from the back/forward cache sends the one it held.
+Only the latest stop's wait counts, so typing on mid-answer sends nothing
+before its search goes. A page that offers the answer sends its follow-up
+as before.
+
+**Stopping.** A keystroke, every request for `#results` (Enter's, a
+keystroke's search, a later page's) and leaving the page (`pagehide`)
+abort the answer in flight; the daemon's handler ends with its context,
+which ends the request to the model (`TestDaemon_AnswerEndsWhenThePageLeaves`,
+over the fake Ollama: its request ends within seconds, mid-answer, and
+the next question is answered whole). A keystroke hides the region, and
+its results show neither the answer nor the button. The rule reads the
+request's target, not its sender: a keystroke typed while the planner
+works, under 400 ms before Enter's page lands, sends its search after
+that page's answer has started, and a rule that stopped the answer only
+for Enter's own request left it running above the keystroke's results
+(the review's browser probe saw it three times in three; the browser
+check now holds it). The follow-up's request, for `#ranking`, leaves the
+answer alone.
+
+**One line for an answer that didn't come.** A refusal (the abstention,
+citing nothing), nothing to answer from, a model held, failed or off, and
+every refusal or failure of the request end as one quiet line, the
+region's status, in Go's words, the box emptied: on a lookup that started
+wrongly the person loses one line of space. An answer with words but a
+refusal stays in the box, its notes under it. The status is the one
+announcement, read once either way.
+
+**A long answer is clamped** to eight of its lines (`max-height` from the
+type tokens), so the first results stay in view at 1440 × 900 and at
+390 px; Show more, shown only when the answer ended past the clamp, opens
+it, and so does focus going into it, so a keyboard never lands on a
+hidden link.
+
+**The switch is gone.** `data-mode`, the switch, the box's second trigger
+(`curio:search`) and ask.js's history handling go with it: the answer
+never changes the address, which stays the search's plan's.
+
+**Example questions.** The empty home offers what the person saved about
+each of their three largest labelled interests and how their interests
+changed this year, built in Go (`exampleQuestions`). Each is a link to
+its words' search; with JavaScript a click puts the words in the box and
+clicks the form's own button, as Enter does: htmx sends the button it saw
+clicked (`understand=1`), which a bare `requestSubmit()` would leave out.
+It is the person's own Enter, so it may start the answer. None without a
+labelled interest.
+
+**Scripts.** ask.js keeps the stream and the answer's events (469 lines,
+its cap 500); when to answer, the button, the clamp and the examples are
+`box.js`'s (121 lines, its cap 125), which sends nothing and asks through
+`curio:ask` on the region, ask.js's one entry. htmx sends `afterSwap`
+for every element a request swaps in, those out of band (`#search-scope`,
+`#rerank-said`) too, each with the same `requestConfig.elt`: box.js starts
+Enter's answer only on `#results`' swap, the event's target, or each
+Enter would ask two or three times, the first aborted by the next.
+
+### Measured
+
+**1. Parity: met.** 1,413 of 1,413 inputs agree (100%), and 30,000
+generated edge inputs too.
+
+**2. Synthetic dev rates: met.** 13 wrong starts among 120 searches a page
+serves (10.8 per 100) and 6 misses among 117 an answer serves (5.1 per
+100), as measured; the test holds them.
+
+**3. The flow: met.** A scratch daemon built from the branch over a
+`.backup` copy of the operator's library, on 127.0.0.1:18790, with
+`search.rerank: true` (the copy has no summaries, so reranking is
+otherwise off) and summaries and the interests' scheduler off, the
+Ollama lock held throughout and every model unloaded after; the
+measurement's 30 searches (the owner's 9 and every second written one),
+each driven as the page drives it: Enter's page (htmx, `understand=1`),
+then `POST /v1/ask` with the cue's plan and no rerank, then the follow-up
+once the answer's last line arrived. Pass A answers as `ask.auto:
+questions` says (13 of the 30 started by themselves, 17 offered the
+button, whose follow-up ran at once); pass B starts every answer.
+
+| measure, warm | p50 | p95 | bar |
+|---|---|---|---|
+| results page, Enter to page (60) | 1.27 s | 1.90 s | p50 ≤ 1.5 s |
+| first token from Enter, the 13 started by themselves | 3.59 s | 5.57 s | ≤ 6 s, ≤ 10 s |
+| first token from Enter, all 30 started | 3.98 s | 5.34 s | ≤ 6 s, ≤ 10 s |
+| answer done from Enter, all 30 | 5.63 s | 7.14 s | |
+| reordered results from Enter, after the answer (10) | 9.50 s | 11.87 s | |
+
+No answer overlapped a rerank: each of the 20 follow-ups sent after an
+answer (9 in A, 11 in B) left the moment its answer ended, 0 ms after,
+and none before. That holds by construction: the timing script sends the
+follow-up once the answer's last line has arrived, as the page is meant
+to, so it measures what the order costs, not that the page keeps it. The
+browser check shows the order the page keeps: at each width and theme the
+follow-up's request started after the answer's last line. Of the 43
+answers, 5 were the abstention, shown as one line. The daemon logged no
+ERROR.
+
+**Cold** (no bar), 5 starts with no model loaded, the weights in RAM:
+the daemon ready in 0.24 s p50; Enter's page 2.56 s p50 (8.09 s max, the
+first start), every one searched by its words, since the planner was
+still loading; first token from Enter 8.76 s p50, 13.99 s max (n 4; the
+fifth found nothing to answer from).
+
+**4. The browser check: met.** Headless Chrome over the API's test fakes
+(a planner that plans, a reranker that reverses the head, interests for
+the example questions, and an asker that streams a Markdown, a long, a
+right-to-left, a slow or a refused answer), at 1440 and 390 px in both
+themes: 202 checks, every one passed. At each width and theme an example
+question's click answered by itself; a question answered by itself, above
+the results, announced once, with the page's plan, no rerank and nothing
+understood again, its follow-up sent after the answer's last line; a
+lookup offered the button (one line, reached by Tab), which answered; a
+reload, Back, Forward and another site's link each sent no
+`POST /v1/ask` (counted from the browser's own requests: 0 each); a
+keystroke during a slow answer hid the region, aborted its request, and
+the fake asker saw its context end; a refusal was one line of 24 px with
+no sources; a long answer was clamped to 218 px, the first result in view
+at 900 px high, and Show more, or focus going in, opened it; a
+right-to-left answer read right to left; nothing scrolled sideways; no
+script threw, and the console held nothing but htmx's own lines and
+Chrome's request for `/favicon.ico`, which the dashboard has never served
+(PR 8's check saw it too).
+
+After the review, the check gained 24 checks, run at 1440 px in the
+light theme, for what the review's browser probe and its surviving
+mutants found: a keystroke typed 1.2, 1.3 and 1.4 s after Enter, while a
+planner that waits 1.5 s works, leaves neither the answer nor the button
+over its results, Enter's answer aborted; the button puts focus on the
+answer; an answer after a clamped one isn't clamped while it is written;
+an answer that fails, or finds nothing, before a word is one line, its
+follow-up sent after it; an interest's link on the home is followed as a
+link; the same words typed again mid-answer stop it and send its page's
+follow-up, while new words typed on send none; a page left mid-answer
+and restored by Back asks nothing, offers the button and sends its
+follow-up; and a hung answer, its stream kept alive, holds the follow-up
+25 s and no longer. All 226 checks pass. The branch before the fix fails
+8 of the new ones (the three keystrokes, the follow-up after the same
+words, after Back and after 25 s); with five of the mutants that had
+survived (focus left on the button, the clamp kept, an empty answer kept
+as a box, any link taken for an example, every stop's wait sending the
+follow-up), the page fails the check made for each.
+
+### Known costs
+
+- **One writing model.** An answer that starts by itself holds the
+  writer's model, by default the gemma4:26b the planner and the reranker
+  use, for its 4 to 8 s. Another tab's Enter meanwhile waits behind it:
+  its planner gives up after `search.understand_timeout_seconds` (5 s)
+  and searches the words, and a rerank waiting past
+  `search.rerank_timeout_seconds` (7 s) keeps the first order. Both fall
+  back as they do behind any busy model, and nothing fails, but that tab
+  loses its understanding or its reordering. The remedies are
+  `ask.auto: off`, the button alone, and, should it become a nuisance,
+  the cautious setting below, which starts fewer answers; nothing more
+  is built for it.
+- **Rolling back.** curio v2.10 and earlier decode `config.yaml` strictly
+  and refuse a key they don't know: remove `ask.auto` before downgrading,
+  or the older daemon refuses to start.
+
+### Possible next steps
+
+- **A cautious setting.** R at score ≥ 3 cut known-item wrong starts to
+  3.5 in 100 and the owner's lookup wrong starts to 0, missing 1 of 11
+  wanted answers, 16 in 100 routing questions and half the keyword-style
+  questions. It could be a fourth value of `ask.auto` if wrong starts
+  become a nuisance.
+- **The top result's title.** A check that uses the results, not starting
+  when the top result's title matches the search, would target the
+  question-shaped titles R can't tell from questions. It wasn't measured.
+
 ## Open questions
 
 Choices still open. Those settled since this list was started are at its

@@ -301,6 +301,42 @@ func searchHref(q, contentType string, page int, plan, order string) string {
 	return searchAddress(searchQuery(q, contentType, page, plan, order))
 }
 
+// ExampleQuestion is a question the empty home offers: its words, and the
+// search of them, which the link is without JavaScript. box.js, with it,
+// puts the words in the box and submits them as Enter does, so the
+// person's click may start the answer.
+type ExampleQuestion struct {
+	Text, Href string
+}
+
+// maxExampleInterests is how many of the largest interests the home asks
+// about; the question about how they changed makes one more.
+const maxExampleInterests = 3
+
+// exampleQuestions are the questions the empty home offers: what the
+// person saved about each of their largest labelled interests, as the
+// home names it, three at most, then how their interests changed this
+// year. None without a labelled interest.
+func exampleQuestions(interests []Interest) []ExampleQuestion {
+	var out []ExampleQuestion
+	for _, in := range interests {
+		if len(out) == maxExampleInterests {
+			break
+		}
+		if label := strings.TrimSpace(in.Label); label != "" {
+			out = append(out, exampleQuestion("What did I save about "+interestName(label)+"?"))
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return append(out, exampleQuestion("How did my interests change this year?"))
+}
+
+func exampleQuestion(text string) ExampleQuestion {
+	return ExampleQuestion{Text: text, Href: searchHref(text, "", 1, "", "")}
+}
+
 // rerankHref is searchHref(q, contentType, page, plan, "") asking for its
 // head to be reordered by the reranker: an understood page's follow-up.
 func rerankHref(q, contentType string, page int, plan string) string {

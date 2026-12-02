@@ -1,27 +1,32 @@
-/* Ask mode on the search page (search.html's "ask" says what its shell
-   holds). The switch over the box sets the page's data-mode, which shows
-   the search's results or the answer, and gives the box and its button
-   the mode's words, from the switch's own attributes: a page opened in
-   Ask mode has Search's until this script gives it Ask's, since without
-   it Enter searches. In Ask mode, Enter or the button asks the box's
-   words (POST /v1/ask) and the answer streams in as JSON lines, written
-   here as text alone. Typing sends nothing: htmx's searches are dropped
-   as it confirms them, and the form's submit never reaches htmx. No
-   address asks as it loads, so the writer's model loads only on Enter.
-   Entering Ask aborts the search in flight, the follow-up's rerank among
-   them, which would land under the answer and take its address. One ask
-   at a time: a new one, or leaving Ask, aborts the last, which ends its
-   answer in the daemon; one left ends on a note saying so, what it showed
-   kept for a return to Ask. Each ask keeps its question in the address by
-   replaceState. Back in Search, the address #results had is put back,
-   and the box's words are searched again, in a history entry of their
-   own, unless they are the words #results shows.
+/* The answer, on the search page, in its region #ask above the results
+   (search.html's "ask" says what the region holds). box.js says when to
+   answer: it sends the region curio:ask with what the page's cue says, the
+   question and how the page searched it, and curio:stop to end the answer
+   in flight. Here the question is asked (POST /v1/ask) with the plan the
+   page searched by, its type and no rerank, understanding it only when the
+   page searched its words without the planner, so the answer reuses the
+   search and nothing plans a question twice; and the answer streams in as
+   JSON lines, written here as text alone. One ask at a time: a new one,
+   or curio:stop, aborts the last, which ends its answer in the daemon. An
+   understood page's rerank follow-up waits for the answer, since both ask
+   the one writing model: htmx's confirm of it is refused while an answer
+   is in flight, and the follow-up sent (curio:rerank) once the answer
+   ends of itself, done, refused or failed, or holdMs after it was held,
+   whichever comes first, so an answer that stalls, its stream kept alive,
+   holds the results' order for no longer. An answer stopped sends it once
+   the page has settled, if the page is still its own: a search the stop
+   began replaces the page, or, in flight, drops the follow-up (hx-sync),
+   while the same words typed again search nothing and leave the page as
+   it was; and a page the back/forward cache restores sends it. An answer
+   ends in the box, or, when it says none of the pages answers, or ends
+   with nothing written, as one quiet line: the region's data-state, which
+   app.css reads. The answer never changes the page's address.
 
-   Every address comes from the shell's data attributes, every page's name
-   from the daemon (ui.DocRef's), every note from Go (templates by key),
-   and the answer formatted, each citation placed in it, from the done
-   event, which hands its blocks to answer.js to lay out in the streamed
-   text's place, with citationHref for their links. No text of the
+   Every address comes from the region's data attributes, every page's
+   name from the daemon (ui.DocRef's), every note from Go (templates by
+   key), and the answer formatted, each citation placed in it, from the
+   done event, which hands its blocks to answer.js to lay out in the
+   streamed text's place, with citationHref for their links. No text of the
    daemon's or the browser's is shown: an ask refused, failed or cut off
    ends on Go's words for the kind, with the request's ID for the daemon's
    log. The script's own words are its chrome: what an ask is busy with,
@@ -31,19 +36,15 @@
 (function () {
   'use strict';
 
-  const page = document.querySelector('.search-page');
   const shell = document.getElementById('ask');
-  const box = document.getElementById('q');
-  if (page === null || shell === null || box === null || box.form === null) {
+  if (shell === null) {
     return;
   }
-  const form = box.form;
-  const submit = form.querySelector('button[type="submit"]');
-  const toggles = Array.from(form.querySelectorAll('.search-modes button'));
   const status = document.getElementById('ask-status');
   const part = name => shell.querySelector('.ask-' + name);
   const progress = part('progress');
   const answer = part('answer');
+  const parts = ['answer', 'notes', 'evidence', 'table', 'sources', 'unreadable', 'groups'];
   const notes = new Map(Array.from(shell.querySelectorAll('template[data-note]'),
     t => [t.dataset.note, t.content.textContent]));
   const note = key => notes.get(key) || '';
@@ -51,11 +52,13 @@
   const idleMs = 30000;
   const maxLineChars = 1048576;
   const maxStreamBytes = 4194304;
+  const holdMs = 25000; // over three times an answer's measured p95, from Enter to its end
+  const settleMs = 1000; // past the box's 400 ms, when a keystroke's search would have gone
 
   let current = null; // the ask in flight
-  let searched = page.dataset.mode === 'ask' ? null : box.value; // the words #results shows
-  let sending = null; // the words of the box's or the form's search in flight
-  let left = ''; // the address the page had before Ask, #results's
+  let held = null; // the follow-up whose request waits for the answer to end
+  let freed = null; // the follow-up let go, whose confirm isn't refused again
+  let settling = 0; // the stops so far: a stop's wait for the page to settle is the latest's alone
 
   // el is an element of class cls holding kids, strings as text.
   function el(tag, cls, ...kids) {
@@ -78,66 +81,27 @@
   const docLink = doc => Object.assign(link(documentHref(doc.doc_id), doc.name || doc.url || '',
     doc.untitled ? 'doc-title untitled' : 'doc-title'), {title: doc.full_name || ''});
 
-  function replaceAddress(address) {
-    try {
-      history.replaceState(history.state, '', address);
-    } catch (err) {
-      // A browser that refuses the address keeps the one it has.
+  // stop ends the ask in flight, if there is one, as end does, but the follow-up it held stays held.
+  function stop() {
+    if (current !== null) {
+      current.stopped = true;
+      end(current, []);
     }
   }
 
-  // keepAddress makes the page's address its question's, in Ask mode.
-  function keepAddress(question) {
-    const params = new URLSearchParams();
-    if (question !== '') {
-      params.set('q', question);
-    }
-    params.set('mode', 'ask');
-    replaceAddress(shell.dataset.page + '?' + params.toString());
-  }
-
-  // words gives the switch, the box and its button mode's words.
-  function words(mode) {
-    for (const toggle of toggles) {
-      const on = toggle.dataset.mode === mode;
-      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on) {
-        box.placeholder = toggle.dataset.placeholder;
-        submit.setAttribute('aria-label', toggle.dataset.label);
-        submit.querySelector('.label').textContent = toggle.dataset.label;
+  // release sends elt, the follow-up held, unless it was sent or another took its place; a page gone, never.
+  function release(elt) {
+    if (elt !== null && held === elt) {
+      held = null;
+      freed = elt;
+      if (elt.isConnected) {
+        elt.dispatchEvent(new CustomEvent('curio:rerank'));
       }
     }
   }
 
-  function setMode(mode) {
-    if (page.dataset.mode === mode) {
-      return;
-    }
-    page.dataset.mode = mode;
-    words(mode);
-    if (mode === 'ask') {
-      // Every search request syncs on the page, which holds the one in flight.
-      page.dispatchEvent(new CustomEvent('htmx:abort', {bubbles: true, detail: {}}));
-      left = document.URL;
-      keepAddress(box.value.trim());
-      return;
-    }
-    stop(note('stopped'));
-    // Ask's history entry is #results's again; a search of other words pushes its own.
-    if (left !== '') {
-      replaceAddress(left);
-    }
-    if (box.value !== searched) {
-      box.dispatchEvent(new CustomEvent('curio:search'));
-    }
-  }
-
-  // stop ends the ask in flight, if there is one, on lines, as end does.
-  function stop(...lines) {
-    if (current !== null) {
-      end(current, lines);
-    }
-  }
+  // after calls f once ms have passed.
+  const after = (ms, f) => AbortSignal.timeout(ms).addEventListener('abort', f, {once: true});
 
   // within is p's outcome, unless idleMs pass first: then silence.
   const silence = new Error('silence');
@@ -167,17 +131,34 @@
   // fail ends run on the note key, naming its request for the daemon's log.
   const fail = (run, key) => end(run, [note(key), run.id ? note('request') + ' ' + run.id : '']);
 
-  function ask(question) {
-    stop();
-    for (const name of ['answer', 'notes', 'evidence', 'table', 'sources', 'unreadable', 'groups']) {
-      part(name).replaceChildren();
+  // request is what an ask of cue sends: its question, the plan the page
+  // searched by, or understanding turned off for a page that asked the
+  // planner and got none; the page's type; and no rerank.
+  function request(cue) {
+    const body = {question: cue.question, rerank: false};
+    if (cue.plan !== '') {
+      body.plan = JSON.parse(cue.plan);
+    } else if (cue.understand !== '1') {
+      body.understand = false;
     }
+    if (cue.type !== '') {
+      body.filters = {content_type: [cue.type]};
+    }
+    return body;
+  }
+
+  function ask(cue) {
+    stop();
+    parts.forEach(name => part(name).replaceChildren());
     status.textContent = '';
+    shell.dataset.state = 'asking';
+    progress.textContent = 'Waiting…';
     const run = {controller: new AbortController(), id: '', sources: new Map(), marks: new Map(), unsided: false,
-      ended: false};
+      refusal: false, ended: false, stopped: false};
+    // The cue is read before the run is current: one that won't parse leaves no ask holding the follow-up.
+    const body = request(cue);
     current = run;
-    keepAddress(question);
-    read(run, question).catch(function (err) {
+    read(run, body).catch(function (err) {
       if (err === silence) {
         end(run, ['curio sent nothing for ' + idleMs / 1000 + ' s, so the answer stops here.']);
       } else {
@@ -186,9 +167,9 @@
     });
   }
 
-  async function read(run, question) {
+  async function read(run, body) {
     const resp = await within(fetch(shell.dataset.src, {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question: question}), signal: run.controller.signal}));
+      body: JSON.stringify(body), signal: run.controller.signal}));
     run.id = resp.headers.get('X-Request-Id') || '';
     if (!resp.ok || !(resp.headers.get('Content-Type') || '').startsWith('application/x-ndjson')) {
       fail(run, await within(refused(resp)));
@@ -252,8 +233,12 @@
     return true;
   }
 
-  // end shows how run ended, once: an announcement, said once, which is
-  // its first line when there is none, and its other lines as its notes.
+  // end shows how run ended, once. An answer with words, but one saying
+  // none of the pages answers, stays in the box, an announcement said once,
+  // its first line when there is none, and its other lines as its notes;
+  // anything else is one line, said once, the box emptied. Then the
+  // follow-up held for the answer is sent, unless the answer was stopped,
+  // when what comes next says (curio:stop).
   function end(run, lines, announcement) {
     if (current !== run) {
       return;
@@ -264,8 +249,19 @@
     progress.textContent = '';
     answer.removeAttribute('aria-busy');
     const shown = lines.filter(Boolean);
-    status.textContent = announcement || shown.shift() || '';
-    part('notes').replaceChildren(...shown.map(s => text('p', '', s)));
+    if (run.refusal || answer.textContent.trim() === '') {
+      parts.forEach(name => part(name).replaceChildren());
+      shell.dataset.state = 'line';
+      status.textContent = shown.join(' ') || announcement || '';
+    } else {
+      shell.dataset.state = 'answered';
+      status.textContent = announcement || shown.shift() || '';
+      part('notes').replaceChildren(...shown.map(s => text('p', '', s)));
+    }
+    shell.dispatchEvent(new CustomEvent('curio:ended'));
+    if (!run.stopped) {
+      release(held);
+    }
   }
 
   const stages = new Map([
@@ -425,6 +421,12 @@
       }
     }],
     ['done', function (run, e) {
+      // Saying none of the pages answers, citing none, is a refusal: the one line it says.
+      run.refusal = e.abstained === true && (e.citations || []).length === 0 && (e.markers || []).length === 0;
+      if (run.refusal) {
+        end(run, [note('abstained')]);
+        return;
+      }
       // answer.js lays the answer out formatted, in the streamed text's place.
       answer.dispatchEvent(new CustomEvent('curio:answer', {detail: {blocks: e.blocks,
         href: m => citationHref(run, m)}}));
@@ -444,38 +446,24 @@
     ['error', run => fail(run, 'failed')],
   ]);
 
-  words(page.dataset.mode);
-  toggles.forEach(toggle => toggle.addEventListener('click', () => setMode(toggle.dataset.mode)));
-  // In Ask mode the form asks, heard here before htmx or search.js hears it.
-  document.addEventListener('submit', function (event) {
-    if (event.target !== form || page.dataset.mode !== 'ask') {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    const question = box.value.trim();
-    if (question !== '') {
-      ask(question);
-    }
-  }, {capture: true});
-  // In Ask mode the box's searches, as it is typed in, are dropped.
+  // box.js's cue asks; its stop ends the answer, whose follow-up goes once the page settles, if still there.
+  shell.addEventListener('curio:ask', function (event) {
+    ask(event.detail);
+  });
+  shell.addEventListener('curio:stop', function () {
+    stop();
+    const elt = held;
+    const n = ++settling;
+    after(settleMs, () => n === settling && current === null && release(elt));
+  });
+  addEventListener('pageshow', event => event.persisted && current === null && release(held));
+  // The follow-up's rerank waits while an answer is written: refused now, sent by end, or once holdMs pass.
   document.addEventListener('htmx:confirm', function (event) {
     const elt = event.detail.elt;
-    if (page.dataset.mode === 'ask' && (elt === box || elt === form)) {
+    if (elt.id === 'rerank-status' && current !== null && elt !== freed) {
       event.preventDefault();
-    }
-  });
-  // #results shows the words of the box's or the form's last search to land. A request's
-  // events name its sender as detail.requestConfig.elt: detail.elt is the element each is
-  // dispatched on, which for htmx:afterSwap is each element swapped in.
-  document.addEventListener('htmx:beforeRequest', function (event) {
-    if ([box, form].includes(event.detail.requestConfig.elt)) {
-      sending = box.value;
-    }
-  });
-  document.addEventListener('htmx:afterSwap', function (event) {
-    if ([box, form].includes(event.detail.requestConfig.elt)) {
-      searched = sending;
+      held = elt;
+      after(holdMs, () => release(elt));
     }
   });
 })();

@@ -17,7 +17,7 @@ reranking is done, on by default for gemma4:26b while summaries are
 written; Ask is done (`curio ask`, `/v1/ask`); the dashboard asks,
 and reranks an understood search after its instant results (PR 7); and
 it shows answers formatted, in the Markdown subset the writer's prompt
-now names (PR 8). The
+now names (PR 8), above a search's results, from one box (PR 9). The
 M6 design's end-of-milestone target for the operator's own queries is
 not met: their nDCG@10 is 0.475 against 0.60 (M6's status, below, has
 each target).
@@ -544,6 +544,20 @@ before it:
   recall 0.900, false abstention 0.086, routing 0.950, first token 3.2 s
   p50, total 4.3 / 5.8 s (decisions.md "Ask: formatted answers, a
   Markdown subset").
+- PR 9, done: one box that searches and answers. The Search | Ask switch
+  is gone: Enter shows the results, and above them the answer, which
+  starts by itself when the search's words read as a question (R, word
+  rules over the text, `ask.AutoScore`, at score 1 or more; `ask.auto`
+  chooses `questions`, `always` or `off`) and is a button away otherwise.
+  Only the person's own Enter starts one; a reload, back, forward, another
+  site's link or a browser's guess offers it at most. The answer reuses the
+  search's plan and type, and the rerank follow-up waits for it to end.
+  A refusal is one line, a long answer is clamped with Show more, and the
+  empty home offers example questions. R agrees with the measurement's
+  script on all 1,413 of its inputs; on the operator's library the first
+  token came 3.59 s (p50) after Enter for the searches that started by
+  themselves, and Enter's page took 1.27 s (decisions.md "Dashboard: one
+  box that searches and answers").
 
   **Where M6 stands.** It delivered the search evaluation and model roles,
   metadata search, real saved dates and filters, chunks embedded with

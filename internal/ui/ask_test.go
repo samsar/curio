@@ -15,17 +15,15 @@ import (
 )
 
 // askScriptLines and askScriptColumns bound ask.js, in the repository's
-// style: the switch, the stream and the answer's every event took 450
-// lines; the searches aborted as Ask is entered, the words #results shows
-// followed as searches land, the mode's words given as the script starts,
-// and Go's words, keyed, for every way an ask ends without its done event
-// and for the evidence route's, took 43 more, and telling a landed search
-// by its sender and leaving Ask's history entry to #results 5 more;
-// stopping an ask through end, on a note of its own when Ask is left,
-// took 3 fewer; handing the formatted answer to answer.js, in place of
-// linking the citations in the text, took 14 fewer, and the cap leaves 19
-// for a fix. A larger ask.js is a reason to cut code, not to raise the
-// cap: the answer's formatting is answer.js's for that reason.
+// style. The answer's every event, its stream and its bounds took 450
+// lines with the old Search | Ask switch; the one box took the switch, its
+// words and its history out of ask.js, and the deciding when to answer,
+// the button, the clamp and the example questions into box.js, which has
+// a cap of its own: ask.js is 469 lines, the answer's refusal as one line
+// and the follow-up held behind the answer, for a bounded time, among
+// them. A larger ask.js is a reason to cut code, not to raise the cap:
+// the answer's formatting is answer.js's, and when it answers box.js's,
+// for that reason.
 const (
 	askScriptLines   = 500
 	askScriptColumns = 120
@@ -35,12 +33,13 @@ const (
 // scriptBanned but its "eval", which askEvalRE bans as a word, so that the
 // retrieval event's name passes: nothing that sends anything but its one
 // POST, keeps state in the browser, reaches a global through window, logs,
-// styles inline, navigates, draws a frame on a timer, or holds an address
-// of its own, which come from its shell's data attributes.
+// styles inline, navigates, changes the page's address (the answer keeps
+// the plan's), draws a frame on a timer, or holds an address of its own,
+// which come from its region's data attributes.
 var askBanned = append(slices.DeleteFunc(slices.Clone(scriptBanned), func(s string) bool { return s == "eval" }),
 	"WebSocket", "EventSource", "sendBeacon", "indexedDB", "document.cookie", "window.", "globalThis", "console.",
-	"debugger", "alert(", "confirm(", "prompt(", ".style", "pushState", "setHTML", "requestAnimationFrame",
-	"'GET'", "'PUT'", "'PATCH'", "'DELETE'", "/ui/", "/v1/", "http:", "https:")
+	"debugger", "alert(", "confirm(", "prompt(", ".style", "history.", "pushState", "replaceState", "setHTML",
+	"requestAnimationFrame", "'GET'", "'PUT'", "'PATCH'", "'DELETE'", "/ui/", "/v1/", "http:", "https:")
 
 // askEvalRE is eval as a word.
 var askEvalRE = regexp.MustCompile(`\beval\b`)
@@ -48,47 +47,41 @@ var askEvalRE = regexp.MustCompile(`\beval\b`)
 // askDaemonTextRE finds a read of words the daemon or the browser wrote,
 // which ask.js never shows: an error event's error, an event's reason, a
 // problem's detail or title, an error's message, the degraded search's
-// warnings, a response's status text or body as text. htmx's event.detail
-// is the event's own, and an unreadable page's reason is docmeta's words
-// for its state, which every list of the dashboard shows.
+// warnings, a response's status text or body as text. An event's detail,
+// htmx's or box.js's, is the event's own, and an unreadable page's reason
+// is docmeta's words for its state, which every list of the dashboard
+// shows.
 var askDaemonTextRE = regexp.MustCompile(`(\.(error|detail|title|message|warnings|statusText)|\be\.reason)\b|` +
 	`\.text\(\)|String\(err`)
 
 // askRequired is what ask.js's code must hold: its idle bound, through
 // AbortSignal.timeout alone, the CLI's line cap and its own total cap, an
-// abortable request, text alone, escaped IDs, the address kept by
-// replaceState, stored strings in their own direction, htmx's searches
-// dropped in Ask mode and those in flight aborted as it is entered (htmx's
-// body listener reads the event's detail, which must not be null), the
-// words searched again through the box's own trigger, the submit heard
-// before htmx hears it, the mode's words given as the script starts, and
-// an ask that ends without its done event named by the request's ID and,
-// refused with a 503, told starting by the problem type the shell holds.
-// askSenders holds the words #results shows, followed as the box's and
-// the form's searches land. The done event's blocks go to answer.js on the
-// answer, with citationHref for every citation's address: no address of
-// the daemon's.
+// abortable request, text alone, escaped IDs, stored strings in their own
+// direction, an ask that ends without its done event named by the
+// request's ID and, refused with a 503, told starting by the problem type
+// the region holds. The request reuses the page's search: its plan, parsed
+// from the cue's JSON, or understanding turned off for a page that asked
+// the planner and got none, its type, and no rerank. The done event's
+// blocks go to answer.js on the answer, with citationHref for every
+// citation's address: no address of the daemon's. An ask shows it is
+// asking; a refusal, the abstention citing nothing, ends on its note, and
+// an answer that wrote nothing on its status, the one line, either way
+// telling box.js it ended. The follow-up waits for an answer at most
+// holdMs, and a stopped answer's for the page to settle past the box's
+// delay; a page the back/forward cache restores sends the one held.
 var askRequired = []string{"answer.dispatchEvent(new CustomEvent('curio:answer', {detail: {blocks: e.blocks,",
 	"href: m => citationHref(run, m)}}));", "AbortSignal.timeout(idleMs)", "const idleMs = 30000;", "const maxLineChars = 1048576;",
 	"const maxStreamBytes = 4194304;", "new AbortController()", ".abort(", "textContent", "encodeURIComponent(",
-	"history.replaceState(history.state,", "dir: 'auto'", "'htmx:confirm'",
-	"page.dispatchEvent(new CustomEvent('htmx:abort', {bubbles: true, detail: {}}));", "'curio:search'",
-	"stopPropagation()", "}, {capture: true});", "words(page.dataset.mode);", "resp.headers.get('X-Request-Id')",
-	"shell.dataset.startingType"}
-
-// askSenders are the listeners through which ask.js follows the words
-// #results shows: the words of the box's or the form's search as it is
-// sent, and those of the last to land. Each tells the box's and the
-// form's requests by the element that sent them, detail.requestConfig.elt,
-// never detail.elt: htmx gives every event the element it is dispatched
-// on as detail.elt, the sender for htmx:beforeRequest but each element
-// swapped in for htmx:afterSwap, never the box or the form, so a listener
-// reading it there never hears a search land, and leaving Ask searches
-// again words #results shows, or none when it should.
-var askSenders = []string{
-	"document.addEventListener('htmx:beforeRequest', function (event) {",
-	"document.addEventListener('htmx:afterSwap', function (event) {",
-}
+	"dir: 'auto'", "resp.headers.get('X-Request-Id')", "shell.dataset.startingType",
+	"const body = {question: cue.question, rerank: false};", "if (cue.plan !== '') {",
+	"body.plan = JSON.parse(cue.plan);",
+	"} else if (cue.understand !== '1') {\n      body.understand = false;", "body.filters = {content_type: [cue.type]};",
+	"run.refusal = e.abstained === true && (e.citations || []).length === 0 && (e.markers || []).length === 0;",
+	"end(run, [note('abstained')]);", "shell.dataset.state = 'asking';",
+	"if (run.refusal || answer.textContent.trim() === '') {",
+	"status.textContent = shown.join(' ') || announcement || '';",
+	"shell.dispatchEvent(new CustomEvent('curio:ended'));", "const holdMs = 25000;", "const settleMs = 1000;",
+	"addEventListener('pageshow', event => event.persisted && current === null && release(held));"}
 
 // askProblems lists what in ask.js's source breaks its rules.
 func askProblems(src string) []string {
@@ -115,7 +108,7 @@ func askProblems(src string) []string {
 			problems = append(problems, "uses "+m)
 		}
 	}
-	if m := askDaemonTextRE.FindString(strings.ReplaceAll(code, "event.detail.", "event.htmx.")); m != "" {
+	if m := askDaemonTextRE.FindString(strings.ReplaceAll(code, "event.detail", "event.own")); m != "" {
 		problems = append(problems, "shows the daemon's or the browser's words: "+m)
 	}
 	if n := strings.Count(code, "'POST'"); n != 1 {
@@ -132,71 +125,95 @@ func askProblems(src string) []string {
 			problems = append(problems, "no "+required)
 		}
 	}
-	for _, head := range askSenders {
-		switch block := askBlock(code, head); {
-		case block == "":
-			problems = append(problems, "no "+head)
-		case !strings.Contains(block, "event.detail.requestConfig.elt") || strings.Contains(block, "event.detail.elt"):
-			problems = append(problems, "not told the sender by detail.requestConfig.elt: "+head)
-		}
-	}
 	return append(problems, askEndProblems(code)...)
 }
 
+// The heads of the listeners askEndProblems reads.
+const (
+	askStopHead    = "shell.addEventListener('curio:stop', function () {"
+	askConfirmHead = "document.addEventListener('htmx:confirm', function (event) {"
+)
+
 // askEndProblems lists what in ask.js's code breaks the rules that keep
-// one ask in flight at a time and give the page back to Search, each read
-// in the block it belongs to:
+// one ask in flight at a time, end it once, and keep the rerank follow-up
+// behind the answer, each read in the block it belongs to:
 //   - ask opens by stopping the ask in flight, before anything of its own
-//     is shown or made current, or two asks stream into one answer;
-//   - setMode's way back to Search, after its branch for Ask, stops the
-//     ask in flight, whatever the page held, or the writer keeps writing
-//     for a page that shows none of it, on the note that says so, or a
-//     return to Ask shows half an answer as though it were whole;
-//   - it puts back the address #results had, or Ask's stays the address
-//     of a search's results;
-//   - it searches the box's words only under the guard that they aren't
-//     those #results shows, or every return to Search searches again, in
-//     a history entry of its own;
+//     is shown or made current, or two asks stream into one answer; and it
+//     reads the cue before its run is current, so a cue that won't parse
+//     leaves no ask in flight forever, holding the follow-up;
 //   - end passes over a run no longer in flight, or an ask stopped or
-//     replaced is ended again by its own late failure, on a second note
+//     replaced is ended again by its own late failure, on a second line
 //     or over the next ask's answer;
 //   - end lets the ask go as every way an ask ends must, its request
 //     aborted and its answer no longer busy, which a screen reader would
 //     otherwise wait on, and stop ends the ask through end, or lets it go
-//     so itself.
+//     so itself, marked stopped first;
+//   - the follow-up's request is refused as htmx confirms it, and held,
+//     exactly while an answer is in flight, unless it was let go: refused
+//     with none in flight, it never comes; let through, the reranker and
+//     the writer share the one model and the first token waits; refused
+//     once let go, it is held again forever; and holdMs after it was held
+//     it is let go, so an answer that stalls holds the order no longer;
+//   - release sends the follow-up held, once, as let go, and only while it
+//     is on the page;
+//   - end lets the held follow-up go once the ask is no longer current, so
+//     its confirm isn't refused again, unless the ask was stopped;
+//   - box.js's stop ends the ask and lets the follow-up go only once the
+//     page settles past the box's delay, and only the latest stop's wait,
+//     with no answer in flight: a keystroke whose search goes, a new
+//     Enter, a later page each replace the page or, in flight, drop it,
+//     while the same words typed again leave the page, whose follow-up
+//     goes.
 func askEndProblems(code string) []string {
 	var problems []string
-	if body := askBody(askBlock(code, "function ask(")); len(body) == 0 || body[0] != "stop();" {
+	body := askBody(askBlock(code, "function ask("))
+	if len(body) == 0 || body[0] != "stop();" {
 		problems = append(problems, "ask doesn't open by stopping the ask in flight")
 	}
-	back, ok := askAfter(askBlock(code, "function setMode("), "    ", "if (mode === 'ask') {")
-	if !ok {
-		problems = append(problems, "setMode has no branch for Ask before its way back to Search")
+	if parsed, current := slices.Index(body, "const body = request(cue);"), slices.Index(body,
+		"current = run;"); parsed < 0 || current < parsed {
+		problems = append(problems, "ask makes its run current before it reads the cue")
 	}
-	switch stops := askCalls(back, "stop"); {
-	case len(stops) != 1:
-		problems = append(problems, fmt.Sprintf("leaving Ask makes %d calls of stop(, not one", len(stops)))
-	case !strings.Contains(back, "stop(note('stopped'));"):
-		problems = append(problems, "leaving Ask stops the ask in flight without the note that says so")
-	case !slices.ContainsFunc(strings.Split(back, "\n"), func(l string) bool { return strings.HasPrefix(l, "    stop(") }):
-		problems = append(problems, "leaving Ask stops the ask in flight only under a condition")
-	}
-	if !askLeftRE.MatchString(back) {
-		problems = append(problems, "leaving Ask doesn't put back the address #results had")
-	}
-	if !askGuarded(back, "'curio:search'", askSearchedRE) {
-		problems = append(problems, "leaving Ask searches the box's words without the guard that #results "+
-			"doesn't show them")
-	}
-	if body := askBody(askBlock(code, "function end(")); len(body) < 2 || body[0] != "if (current !== run) {" ||
-		body[1] != "return;" {
+	end := askBlock(code, "function end(")
+	if body := askBody(end); len(body) < 2 || body[0] != "if (current !== run) {" || body[1] != "return;" {
 		problems = append(problems, "end doesn't open by passing over a run no longer in flight")
 	}
-	if !askLetsGo(askBlock(code, "function end(")) {
+	if !askLetsGo(end) {
 		problems = append(problems, "end doesn't abort the ask's request and leave its answer no longer busy")
 	}
-	if stop := askBlock(code, "function stop("); !askEndRE.MatchString(stop) && !askLetsGo(stop) {
+	stop := askBlock(code, "function stop(")
+	if !askEndRE.MatchString(stop) && !askLetsGo(stop) {
 		problems = append(problems, "stop neither ends the ask through end nor lets it go itself")
+	}
+	if body := askBody(stop); !slices.Equal(body, []string{"if (current !== null) {", "current.stopped = true;",
+		"end(current, []);", "}"}) {
+		problems = append(problems, "stop doesn't mark the ask stopped before it ends it")
+	}
+	if body := askBody(askBlock(code, askConfirmHead)); !slices.Equal(body, []string{
+		"const elt = event.detail.elt;", "if (elt.id === 'rerank-status' && current !== null && elt !== freed) {",
+		"event.preventDefault();", "held = elt;", "after(holdMs, () => release(elt));", "}"}) {
+		problems = append(problems, "the follow-up isn't held exactly while an answer is in flight, for holdMs at "+
+			"most")
+	}
+	if body := askBody(askBlock(code, "function release(")); !slices.Equal(body, []string{
+		"if (elt !== null && held === elt) {", "held = null;", "freed = elt;", "if (elt.isConnected) {",
+		"elt.dispatchEvent(new CustomEvent('curio:rerank'));", "}", "}"}) {
+		problems = append(problems, "release doesn't send the held follow-up once, as let go, and only on its page")
+	}
+	if n := strings.Count(code, "new CustomEvent('curio:rerank')"); n != 1 {
+		problems = append(problems, fmt.Sprintf("curio:rerank sent %d times, not once, by release", n))
+	}
+	body = askBody(end)
+	current, sent := slices.Index(body, "current = null;"), slices.Index(body, "release(held);")
+	switch {
+	case sent < 0 || current < 0 || sent < current:
+		problems = append(problems, "end doesn't let the held follow-up go once the ask is no longer current")
+	case body[sent-1] != "if (!run.stopped) {":
+		problems = append(problems, "end lets the follow-up of an ask that was stopped go at once")
+	}
+	if body := askBody(askBlock(code, askStopHead)); !slices.Equal(body, []string{"stop();", "const elt = held;",
+		"const n = ++settling;", "after(settleMs, () => n === settling && current === null && release(elt));"}) {
+		problems = append(problems, "box.js's stop doesn't let the follow-up go once the page settles, and only then")
 	}
 	return problems
 }
@@ -209,11 +226,6 @@ var (
 	askUnbusyRE = regexp.MustCompile(`\banswer\.removeAttribute\('aria-busy'\)`)
 	// askEndRE is stop ending the ask in flight through end.
 	askEndRE = regexp.MustCompile(`(^|[^\w.$])end\(current\b`)
-	// askLeftRE is the address #results had put back.
-	askLeftRE = regexp.MustCompile(`(^|[^\w.$])replaceAddress\(left\)`)
-	// askSearchedRE is the guard that the box's words aren't those #results
-	// shows, either way round, and nothing else.
-	askSearchedRE = regexp.MustCompile(`^if \((box\.value !== searched|searched !== box\.value)\) \{$`)
 )
 
 // askLetsGo reports whether block aborts an ask's request and leaves its
@@ -221,27 +233,6 @@ var (
 func askLetsGo(block string) bool {
 	return askAbortRE.MatchString(block) && askUnbusyRE.MatchString(block)
 }
-
-// askGuarded reports whether the first line of code holding what is
-// inside the statement that guard matches: the nearest line above it of a
-// smaller indent, trimmed, which encloses it.
-func askGuarded(code, what string, guard *regexp.Regexp) bool {
-	lines := strings.Split(code, "\n")
-	at := slices.IndexFunc(lines, func(line string) bool { return strings.Contains(line, what) })
-	if at < 0 {
-		return false
-	}
-	indent := askIndent(lines[at])
-	for i := at - 1; i >= 0; i-- {
-		if strings.TrimSpace(lines[i]) != "" && askIndent(lines[i]) < indent {
-			return guard.MatchString(strings.TrimSpace(lines[i]))
-		}
-	}
-	return false
-}
-
-// askIndent is how many spaces line opens with.
-func askIndent(line string) int { return len(line) - len(strings.TrimLeft(line, " ")) }
 
 // askBody is the statements of block, a function's, between its head and
 // its closing line, trimmed, its blank lines (a comment's, once jsCode has
@@ -260,24 +251,14 @@ func askBody(block string) []string {
 	return body
 }
 
-// askAfter is what follows, in block, the statement that opens with
-// indent and head, through block's end; ok is false when none opens so.
-func askAfter(block, indent, head string) (string, bool) {
-	lines := strings.Split(block, "\n")
-	_, to, ok := askStatement(lines, indent, head)
-	if !ok {
-		return "", false
-	}
-	return strings.Join(lines[to+1:], "\n"), true
-}
-
-// askEntries hold ask.js to one way to the model: the form's submit,
-// heard before htmx hears it, alone calls ask, which alone calls read,
-// which alone fetches. So nothing asks as the page loads, which would let
-// another site's link to an address in Ask mode load the writer's model,
-// nor on any event but the person's Enter.
+// askEntries hold ask.js to one way to the model: box.js's curio:ask,
+// heard on the region, alone calls ask, which alone calls read, which
+// alone fetches. So nothing asks as the page loads, which would let
+// another site's link, a reload or back load the writer's model, nor on
+// any event but the one box.js sends for the person's Enter or click
+// (TestBoxScript holds it to those).
 var askEntries = []struct{ name, within string }{
-	{"ask", "document.addEventListener('submit', function (event) {"},
+	{"ask", "shell.addEventListener('curio:ask', function (event) {"},
 	{"read", "function ask("},
 	{"fetch", "async function read("},
 }
@@ -295,7 +276,7 @@ func askCalls(code, name string) []string {
 	return calls
 }
 
-// askBlock is the top-level statement of ask.js's IIFE that opens with
+// askBlock is the top-level statement of a script's IIFE that opens with
 // head, through the line that closes it (askStatement, at the IIFE's
 // indent). "" when no statement opens so.
 func askBlock(code, head string) string {
@@ -339,29 +320,44 @@ func askMutate(code, head, from, to string) string {
 // the block that opens with head.
 var askEndMutations = []struct{ name, head, from, to string }{
 	{"a new ask that doesn't stop the last", "function ask(", "    stop();\n", ""},
-	{"leaving Ask with the answer still coming", "function setMode(", "    stop(note('stopped'));\n", ""},
-	{"leaving Ask without the note", "function setMode(", "stop(note('stopped'))", "stop()"},
-	{"leaving Ask with Ask's address kept", "function setMode(", "replaceAddress(left);", ""},
-	{"leaving Ask always searching", "function setMode(", "box.value !== searched", "true"},
-	{"leaving Ask with a guard that always passes", "function setMode(", "box.value !== searched",
-		"box.value !== searched || true"},
-	{"leaving Ask stopping the ask only under a condition", "function setMode(", "    stop(note('stopped'));\n",
-		"    if (left !== '') {\n      stop(note('stopped'));\n    }\n"},
+	{"a cue read after its run is current, a throw holding the follow-up", "function ask(",
+		"    const body = request(cue);\n    current = run;\n", "    current = run;\n    const body = request(cue);\n"},
 	{"an ask ended twice", "function end(", "    if (current !== run) {\n      return;\n    }\n", ""},
 	{"an ended ask left busy", "function end(", "answer.removeAttribute('aria-busy');", ""},
 	{"an ended ask's request left going", "function end(", "run.controller.abort();", ""},
-	{"a stopped ask forgotten, still going and busy", "function stop(", "end(current, lines);",
+	{"a stopped ask forgotten, still going and busy", "function stop(", "end(current, []);",
 		"current = null;"},
-	{"a stopped ask aborted but left busy", "function stop(", "end(current, lines);",
+	{"a stopped ask aborted but left busy", "function stop(", "end(current, []);",
 		"current.controller.abort();"},
+	{"the follow-up sent beside the answer", askConfirmHead, "      event.preventDefault();\n", ""},
+	{"the follow-up held with no answer in flight", askConfirmHead, " && current !== null", ""},
+	{"every request of the page's held", askConfirmHead, "elt.id === 'rerank-status' && ", ""},
+	{"the follow-up held for as long as an answer stalls", askConfirmHead,
+		"      after(holdMs, () => release(elt));\n", ""},
+	{"the follow-up let go, then held again", askConfirmHead, " && elt !== freed", ""},
+	{"the follow-up let go, but not as let go", "function release(", "      freed = elt;\n", ""},
+	{"the held follow-up never sent", "function release(", "elt.dispatchEvent(new CustomEvent('curio:rerank'));",
+		""},
+	{"the follow-up sent for a page gone", "function release(", "if (elt.isConnected) {", "if (true) {"},
+	{"the follow-up sent again for the next answer", "function release(", "      held = null;\n", ""},
+	{"the follow-up of the next answer sent", "function release(", "elt !== null && held === elt",
+		"elt !== null"},
+	{"the follow-up sent while the answer is current", "function end(", "    current = null;\n", ""},
+	{"the held follow-up never sent at an answer's end", "function end(", "      release(held);\n", ""},
+	{"the follow-up sent as a keystroke stops the answer, before its search goes", "function stop(",
+		"      current.stopped = true;\n", ""},
+	{"the follow-up of the same words typed again never sent", askStopHead,
+		"    after(settleMs, () => n === settling && current === null && release(elt));\n", ""},
+	{"the follow-up sent while typing goes on, its search still to go", askStopHead, "n === settling && ", ""},
+	{"the follow-up sent beside the next answer", askStopHead, " && current === null", ""},
 }
 
 // TestAskScript: ask.js is one strict IIFE, at most askScriptLines lines
 // of at most askScriptColumns columns, that makes one kind of request, a
-// POST with a deadline between its lines, sent only from the form's
-// submit (askEntries), writes text, keeps the address by replaceState and
-// hears the form's submit first; keeps one ask in flight at a time and
-// gives the page back to Search as askEndProblems says, which each of
+// POST with a deadline between its lines, sent only from box.js's
+// curio:ask (askEntries), reusing the page's search, writes text, and
+// never changes the address; keeps one ask in flight at a time and the
+// rerank follow-up behind it as askEndProblems says, which each of
 // askEndMutations, made in ask.js and in a sample, fails; and, outside its
 // comments, uses nothing askBanned names. Like actions.js, it has no
 // string or regexp holding a comment's opening, which jsCode would strip.
@@ -370,29 +366,36 @@ func TestAskScript(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, askProblems(string(src)))
 
-	const submit = "  document.addEventListener('submit', function (event) {\n    ask(box.value);\n  }, {capture: true});\n"
-	const landed = "    if ([box, form].includes(event.detail.requestConfig.elt)) {\n      searched = sending;\n    }\n"
-	const ends = "  function setMode(mode) {\n    if (mode === 'ask') {\n      left = document.URL;\n      return;\n" +
-		"    }\n    stop(note('stopped'));\n    replaceAddress(left);\n    if (box.value !== searched) {\n" +
-		"      box.dispatchEvent(new CustomEvent('curio:search'));\n    }\n  }\n" +
-		"  function stop(...lines) {\n    if (current !== null) {\n      end(current, lines);\n    }\n  }\n" +
+	const entry = "  shell.addEventListener('curio:ask', function (event) {\n    ask(event.detail);\n  });\n"
+	const ends = "  function stop() {\n    if (current !== null) {\n      current.stopped = true;\n" +
+		"      end(current, []);\n    }\n  }\n" +
+		"  function release(elt) {\n    if (elt !== null && held === elt) {\n      held = null;\n      freed = elt;\n" +
+		"      if (elt.isConnected) {\n        elt.dispatchEvent(new CustomEvent('curio:rerank'));\n      }\n    }\n  }\n" +
 		"  function end(run, lines) {\n    if (current !== run) {\n      return;\n    }\n" +
-		"    run.controller.abort();\n    answer.removeAttribute('aria-busy');\n  }\n"
+		"    current = null;\n    run.controller.abort();\n    answer.removeAttribute('aria-busy');\n" +
+		"    if (!run.stopped) {\n      release(held);\n    }\n  }\n" +
+		"  " + askStopHead + "\n    stop();\n    const elt = held;\n    const n = ++settling;\n" +
+		"    after(settleMs, () => n === settling && current === null && release(elt));\n  });\n" +
+		"  " + askConfirmHead + "\n    const elt = event.detail.elt;\n" +
+		"    if (elt.id === 'rerank-status' && current !== null && elt !== freed) {\n" +
+		"      event.preventDefault();\n      held = elt;\n      after(holdMs, () => release(elt));\n    }\n  });\n"
 	ok := "(function () {\n  'use strict';\n" + strings.Join(askRequired, "\n") + "\n" + ends +
-		"  function ask(question) {\n    stop();\n    read(question);\n  }\n" +
-		"  async function read(question) {\n    await reader.read();\n    fetch(src, {method: 'POST'});\n  }\n" +
-		submit + "  " + askSenders[0] + "\n    if ([box, form].includes(event.detail.requestConfig.elt)) {\n" +
-		"      sending = box.value;\n    }\n  });\n  " + askSenders[1] + "\n" + landed + "  });\n" +
-		"  const events = ['retrieval'];\n})();\n"
+		"  function ask(cue) {\n    stop();\n    const body = request(cue);\n    current = run;\n    read(body);\n" +
+		"  }\n" +
+		"  async function read(cue) {\n    await reader.read();\n    fetch(src, {method: 'POST'});\n  }\n" +
+		entry + "  const events = ['retrieval'];\n})();\n"
 	require.Empty(t, askProblems(ok))
 	inject := func(code string) string { return strings.Replace(ok, "  const events", code+"\n  const events", 1) }
 	for _, bad := range []string{"x.innerHTML = y;", "setTimeout(f, 1);", "fetch(other);", "history.pushState(s, '', a);",
-		"fetch('/v1/ask');", "location.href = x;", "el.style.x = 1;", "new URLSearchParams({q: q, mode: 'ask'});",
-		"eval(x);", "x.onclick = f;", "el.setAttribute('onclick', x);", "window.open(x);",
-		// An ask as the page loads, which another site's link could make.
-		"if (page.dataset.mode === 'ask' && box.value.trim() !== '') { ask(box.value.trim()); }",
-		"document.addEventListener('DOMContentLoaded', () => ask(box.value));", "read(box.value);",
-		"Promise.resolve().then(() => read(box.value));",
+		"fetch('/v1/ask');", "location.href = x;", "el.style.x = 1;", "eval(x);", "x.onclick = f;",
+		"el.setAttribute('onclick', x);", "window.open(x);",
+		// The answer changing the page's address, which keeps the plan's.
+		"history.replaceState(history.state, '', a);", "replaceState(null, '', a);",
+		// An ask as the page loads, which another site's link, a reload or
+		// back could make, or on any other event.
+		"ask({question: box.value});", "document.addEventListener('DOMContentLoaded', () => ask(cue()));",
+		"read({question: q});", "Promise.resolve().then(() => read(cue()));",
+		"shell.addEventListener('curio:ended', event => ask(event.detail));",
 		// The daemon's or the browser's words.
 		"end(run, [e.error]);", "end(run, [e.reason]);", "end(run, [problem.detail || problem.title]);",
 		"end(run, [err.message]);", "end(run, [String(err)]);", "end(run, ['HTTP ' + resp.statusText]);",
@@ -400,25 +403,21 @@ func TestAskScript(t *testing.T) {
 		assert.NotEmpty(t, askProblems(inject("  "+bad)), "caught in code: %s", bad)
 		assert.Empty(t, askProblems(inject("  // "+bad)), "allowed in a comment: %s", bad)
 	}
-	for _, bad := range []string{"var x = 1;\n" + ok, ok + "x();\n", strings.ReplaceAll(ok, "{capture: true}", "true"),
+	for _, bad := range []string{"var x = 1;\n" + ok, ok + "x();\n",
 		strings.Replace(ok, "AbortSignal.timeout(idleMs)", "deadline", 1),
 		strings.Replace(ok, "'POST'", "'GET'", 1), inject("  // " + strings.Repeat("x", askScriptColumns)),
 		inject(strings.Repeat("\n", askScriptLines)),
-		// The submit's ask moved out of its listener, and the fetch out of read.
-		strings.Replace(ok, submit, "", 1) + "  ask(box.value);\n",
+		// The entry's ask moved out of its listener, and the fetch out of read.
+		strings.Replace(ok, entry, "", 1) + "  ask(cue);\n",
 		strings.Replace(strings.Replace(ok, "    fetch(src, {method: 'POST'});\n", "", 1), "  const events",
-			"  fetch(src, {method: 'POST'});\n  const events", 1),
-		// A search landing told by the element swapped in, which is never the
-		// box or the form, or not followed at all.
-		strings.Replace(ok, landed, "    if (event.detail.elt === box || event.detail.elt === form) {\n"+
-			"      searched = sending;\n    }\n", 1),
-		strings.Replace(ok, landed, "    if ([box, form].includes(event.detail.elt)) {\n      searched = sending;\n    }\n", 1),
-		strings.Replace(ok, askSenders[1], "  document.addEventListener('htmx:afterSettle', function (event) {", 1)} {
+			"  fetch(src, {method: 'POST'});\n  const events", 1)} {
 		assert.NotEmpty(t, askProblems(bad), bad)
 	}
 	// The answer handed to answer.js without blocks, or with an address
 	// for a citation that isn't citationHref's, or built here as HTML, or
-	// its streamed text parsed as HTML by Document's static parsers.
+	// its streamed text parsed as HTML by Document's static parsers; the
+	// request planning again, reranking, or without the page's type; a
+	// refusal shown as an answer.
 	for name, change := range map[string][2]string{
 		"no hand-off":           {"answer.dispatchEvent(new CustomEvent('curio:answer'", "answer.append(new CustomEvent('x'"},
 		"the event's addresses": {"href: m => citationHref(run, m)}}));", "href: m => m.href}}));"},
@@ -428,6 +427,28 @@ func TestAskScript(t *testing.T) {
 			"        answer.append(...Document.parseHTMLUnsafe(e.text).body.childNodes);"},
 		"the delta parsed by Document.parseHTML": {"        answer.append(e.text);",
 			"        answer.append(...Document.parseHTML(e.text).body.childNodes);"},
+		"planned again":       {"      body.understand = false;", "      body.understand = true;"},
+		"the plan left out":   {"      body.plan = JSON.parse(cue.plan);", "      body.question = cue.question;"},
+		"reranked":            {"const body = {question: cue.question, rerank: false};", "const body = {question: cue.question};"},
+		"the type left out":   {"      body.filters = {content_type: [cue.type]};", "      body.filters = {};"},
+		"a refusal as answer": {"        end(run, [note('abstained')]);\n        return;\n", ""},
+		"a refusal that cites": {"run.refusal = e.abstained === true && (e.citations || []).length === 0",
+			"run.refusal = e.abstained === true"},
+		// The survivors of the first round's mutants: an ask that never says
+		// it is asking, an empty answer left a box, a line left empty, an
+		// end box.js never hears of (no clamp, no Show more), a page with no
+		// plan parsing one, a hold with no bound, and a restored page whose
+		// follow-up never goes.
+		"an ask that never says it is asking": {"    shell.dataset.state = 'asking';\n    progress", "    progress"},
+		"an empty answer left a box": {"if (run.refusal || answer.textContent.trim() === '') {",
+			"if (run.refusal) {"},
+		"the line left empty": {"status.textContent = shown.join(' ') || announcement || '';",
+			"status.textContent = '';"},
+		"an end box.js never hears of":          {"    shell.dispatchEvent(new CustomEvent('curio:ended'));\n", ""},
+		"a plan parsed from a page without one": {"if (cue.plan !== '') {", "if (cue.plan === '') {"},
+		"a hold past any answer's time":         {"const holdMs = 25000;", "const holdMs = 300000;"},
+		"a restored page's follow-up never sent": {
+			"  addEventListener('pageshow', event => event.persisted && current === null && release(held));\n", ""},
 	} {
 		require.Equal(t, 1, strings.Count(string(src), change[0]), name)
 		assert.NotEmpty(t, askProblems(strings.Replace(string(src), change[0], change[1], 1)), name)
@@ -446,7 +467,7 @@ func TestAskScript(t *testing.T) {
 var askNoteKeyRE = regexp.MustCompile(`(?:\bnote\(|\bfail\(run, )'([a-z_]+)'\)`)
 
 // TestAskScript_NotesWorded: every note ask.js names by its key is one
-// the shell words, an ask's status or one of askNotes, so none it shows
+// the region words, an ask's status or one of askNotes, so none it shows
 // is empty.
 func TestAskScript_NotesWorded(t *testing.T) {
 	src, err := fs.ReadFile(files, "static/ask.js")
@@ -456,9 +477,9 @@ func TestAskScript_NotesWorded(t *testing.T) {
 	named := askNoteKeyRE.FindAllStringSubmatch(code, -1)
 	require.NotEmpty(t, named)
 	for _, m := range named {
-		assert.Contains(t, worded, m[1], "the shell words %s", m[1])
+		assert.Contains(t, worded, m[1], "the region words %s", m[1])
 	}
-	assert.True(t, strings.Contains(code, "note('stopped')"), "an answer left for Search ends on its note")
+	assert.True(t, strings.Contains(code, "note('abstained')"), "a refusal ends on its note")
 }
 
 // TestAskShell_OneAnnouncement: wherever the search page holds the answer's
@@ -473,16 +494,17 @@ func TestAskShell_OneAnnouncement(t *testing.T) {
 		s := data.(Search)
 		doc := parse(t, render(t, r, PageSearch, s))
 		shell := byID(doc, "ask")
+		assert.Empty(t, withClass(doc, "search-modes"), "no switch")
 		if s.Shell() == nil {
-			assert.Nil(t, shell, "a page that can't ask has no shell")
-			assert.Empty(t, withClass(doc, "search-modes"), "nor a switch")
+			assert.Nil(t, shell, "a page that can't ask has no region")
 			continue
 		}
 		shells++
 		require.NotNil(t, shell)
 		for p := shell.Parent; p != nil; p = p.Parent {
-			assert.NotEqual(t, "results", attrValue(p, "id"), "the shell is outside #results")
+			assert.NotEqual(t, "results", attrValue(p, "id"), "the region is outside #results")
 		}
+		assert.Equal(t, "results", attrValue(nextElement(shell), "id"), "the region is right above the results")
 		var live []string
 		for n := range shell.Descendants() {
 			if n.Type == html.ElementNode && (hasAttr(n, "aria-live") || attrValue(n, "role") == "status" ||
@@ -507,75 +529,106 @@ func TestAskShell_OneAnnouncement(t *testing.T) {
 	assert.Equal(t, 3, shells, "the samples that can ask")
 }
 
-// TestSearch_ModeSwitch: a page that can ask has the switch, in its mode,
-// each button carrying the words of its own mode, and the box and its
-// button Search's words in either mode, since without the script, which
-// gives them Ask's, Enter searches; the box searches as it is typed in,
-// or when ask.js leaves Ask mode with other words.
-func TestSearch_ModeSwitch(t *testing.T) {
+// TestSearch_AnswerRegion: a page that can ask holds the answer's region,
+// idle until box.js gives it its state, with the button that offers the
+// answer and Show more, which names the body it opens and its two labels;
+// the box searches as it is typed in, and nothing else triggers it. A page
+// with an offer carries its cue, the question, the plan's JSON, the type,
+// and the two words box.js and ask.js read, each as Go wrote it; one
+// without carries none.
+func TestSearch_AnswerRegion(t *testing.T) {
 	r := newRenderer(t)
-	for _, tc := range []struct {
-		mode               string
-		label, placeholder string
-	}{
-		{ModeSearch, "Search", "Search your 12 documents"},
-		{ModeAsk, "Search", "Search your 12 documents"},
-	} {
-		s := Search{Layout: Layout{Nav: NavSearch}, Mode: tc.mode, Home: &SearchHome{Searchable: 12},
+	for _, o := range []*AnswerOffer{nil,
+		{Question: "how does kafka rebalance", Plan: `{"kind":"one"}`, Type: "pdf", Start: true},
+		{Question: "kafka video", Understand: true}} {
+		s := Search{Layout: Layout{Nav: NavSearch}, Query: "q", Results: &SearchResults{}, Offer: o,
 			Asking: sampleAsking(AskCan)}
 		doc := parse(t, render(t, r, PageSearch, s))
-		page := withClass(doc, "search-page")
-		require.Len(t, page, 1)
-		assert.Equal(t, tc.mode, attrValue(page[0], "data-mode"))
-		for _, toggle := range []struct{ id, mode, label, placeholder string }{
-			{"mode-search", ModeSearch, "Search", "Search your 12 documents"},
-			{"mode-ask", ModeAsk, "Ask", "Ask your library a question"},
-		} {
-			b := byID(doc, toggle.id)
-			require.NotNil(t, b, toggle.id)
-			assert.Equal(t, "button", attrValue(b, "type"))
-			assert.Equal(t, strconv.FormatBool(toggle.mode == tc.mode), attrValue(b, "aria-pressed"))
-			assert.Equal(t, toggle.label, attrValue(b, "data-label"))
-			assert.Equal(t, toggle.placeholder, attrValue(b, "data-placeholder"))
-			assert.Equal(t, toggle.mode, attrValue(b, "data-mode"))
+		shell := byID(doc, "ask")
+		require.NotNil(t, shell)
+		assert.Equal(t, "idle", attrValue(shell, "data-state"))
+		assert.Equal(t, "-1", attrValue(shell, "tabindex"), "focus can be put on the answer")
+		start := byID(doc, "ask-start")
+		require.NotNil(t, start)
+		assert.Equal(t, "button", attrValue(start, "type"))
+		assert.Equal(t, "Answer this", textOf(start))
+		more := byID(doc, "ask-more")
+		require.NotNil(t, more)
+		assert.Equal(t, "ask-body", attrValue(more, "aria-controls"))
+		assert.Equal(t, "false", attrValue(more, "aria-expanded"))
+		assert.Equal(t, [2]string{"Show more", "Show less"}, [2]string{attrValue(more, "data-more"),
+			attrValue(more, "data-less")})
+		require.NotNil(t, byID(doc, "ask-body"))
+		assert.Equal(t, "input changed delay:400ms", attrValue(byID(doc, "q"), "hx-trigger"))
+		assert.Nil(t, byID(doc, "mode-ask"))
+		cue := byID(doc, "ask-cue")
+		if o == nil {
+			assert.Nil(t, cue)
+			continue
 		}
-		group := byID(doc, "mode-search").Parent
-		assert.Equal(t, "group", attrValue(group, "role"))
-		assert.Equal(t, "segmented search-modes js-only", attrValue(group, "class"))
-		q := byID(doc, "q")
-		assert.Equal(t, tc.placeholder, attrValue(q, "placeholder"))
-		assert.Equal(t, "input changed delay:400ms, curio:search", attrValue(q, "hx-trigger"))
-		submit := withAttr(doc, "aria-label")
-		var button *html.Node
-		for _, n := range submit {
-			if attrValue(n, "type") == "submit" {
-				button = n
-			}
-		}
-		require.NotNil(t, button)
-		assert.Equal(t, tc.label, attrValue(button, "aria-label"))
-		assert.Equal(t, tc.label, textOf(button))
+		require.NotNil(t, cue)
+		assert.Equal(t, []string{o.Question, o.Plan, o.Type, o.UnderstandWord(), o.StartWord()},
+			[]string{attrValue(cue, "data-question"), attrValue(cue, "data-plan"), attrValue(cue, "data-type"),
+				attrValue(cue, "data-understand"), attrValue(cue, "data-start")})
+		assert.Empty(t, textOf(cue), "the cue says nothing to #results' live region")
 	}
-	doc := parse(t, render(t, r, PageSearch, Search{Layout: Layout{Nav: NavSearch}, Home: &SearchHome{}}))
-	assert.Equal(t, "search", attrValue(withClass(doc, "search-page")[0], "data-mode"), "a page without Ask")
-	assert.Nil(t, byID(doc, "mode-ask"))
+	assert.Equal(t, [2]string{"auto", "1"}, [2]string{AnswerOffer{Start: true}.StartWord(),
+		AnswerOffer{Understand: true}.UnderstandWord()})
+	assert.Equal(t, [2]string{"offer", "0"}, [2]string{AnswerOffer{}.StartWord(), AnswerOffer{}.UnderstandWord()})
 }
 
-// TestSearch_AskShellAddresses: the shell's addresses are the dashboard's
-// own, built in Go: where it asks, the search page it keeps its address
-// on, and the prefixes of the pages it links.
+// TestSearch_ExampleQuestions: the empty home offers what the person
+// saved about each of their three largest labelled interests, as the home
+// names them, and how their interests changed this year, each a link to
+// the search of its words carrying them for box.js; none without a
+// labelled interest.
+func TestSearch_ExampleQuestions(t *testing.T) {
+	interests := []Interest{{ID: "a", Label: "Bread baking and sourdough starters"}, {ID: "b"},
+		{ID: "c", Label: "Cycling"}, {ID: "d", Label: " "}, {ID: "e", Label: "Kafka"}, {ID: "f", Label: "Chess"}}
+	got := exampleQuestions(interests)
+	want := []string{"What did I save about Bread baking?", "What did I save about Cycling?",
+		"What did I save about Kafka?", "How did my interests change this year?"}
+	require.Len(t, got, len(want))
+	for i, q := range got {
+		assert.Equal(t, want[i], q.Text)
+		assert.Equal(t, searchHref(want[i], "", 1, "", ""), q.Href)
+	}
+	assert.Nil(t, exampleQuestions(nil))
+	assert.Nil(t, exampleQuestions([]Interest{{ID: "b"}, {ID: "d", Label: " "}}), "none labelled")
+	assert.Len(t, exampleQuestions(interests[:1]), 2)
+
+	r := newRenderer(t)
+	doc := parse(t, render(t, r, PageSearch, Search{Layout: Layout{Nav: NavSearch},
+		Home: &SearchHome{Interests: interests}, Asking: sampleAsking(AskCan)}))
+	links := withClass(doc, "example")
+	require.Len(t, links, len(want))
+	for i, a := range links {
+		assert.Equal(t, want[i], textOf(a))
+		assert.Equal(t, want[i], attrValue(a, "data-question"))
+		assert.Equal(t, want[i], attrValue(a, "title"))
+		assert.Equal(t, got[i].Href, attrValue(a, "href"))
+	}
+	nav := withClass(doc, "examples")
+	require.Len(t, nav, 1)
+	assert.Equal(t, "Example questions", attrValue(nav[0], "aria-label"))
+	doc = parse(t, render(t, r, PageSearch, Search{Layout: Layout{Nav: NavSearch}, Home: &SearchHome{}}))
+	assert.Empty(t, withClass(doc, "examples"))
+}
+
+// TestSearch_AskShellAddresses: the region's addresses are the
+// dashboard's own, built in Go: where it asks, and the prefixes of the
+// pages it links.
 func TestSearch_AskShellAddresses(t *testing.T) {
 	shell := Search{Asking: sampleAsking(AskCan)}.Shell()
 	require.NotNil(t, shell)
 	assert.Equal(t, "/v1/ask", shell.Src())
-	assert.Equal(t, navHref(NavSearch), shell.PageHref())
 	assert.Equal(t, documentHref(""), shell.DocumentPrefix())
 	assert.Equal(t, interestHref(""), shell.InterestPrefix())
 	assert.Equal(t, unsortedHref(1, ""), shell.UnsortedPage())
 }
 
-// TestSearch_AskOffNote: a page whose address asked for Ask mode but that
-// can't ask says why in its kind's words, and none of the daemon's; one
+// TestSearch_AskOffNote: a page whose address asked for the old Ask mode
+// but that can't ask says why in its kind's words, and none of the daemon's; one
 // that can, or whose address didn't ask, says nothing.
 func TestSearch_AskOffNote(t *testing.T) {
 	for off, want := range map[AskOff]string{
@@ -619,11 +672,21 @@ func TestAsking_Notes(t *testing.T) {
 		askNoteRefused:  "curio didn't take the question.",
 		askNoteLost: "The connection to curio was lost before the answer ended; curio status says whether the " +
 			"daemon runs.",
-		askNoteStopped: "Switching to Search stopped the answer before it ended; press Enter to ask again.",
+		askNoteAbstain: "None of your saved pages answers this.",
 		askNoteRequest: "Its request ID in the daemon's log:",
 	} {
 		assert.Equal(t, want, a.note(key), key)
 	}
 	assert.Equal(t, "curio couldn't take the question as written.", Asking{}.note(askNoteQuestion))
 	assert.Empty(t, a.note("no-such-note"))
+}
+
+// nextElement is the element after n among its siblings, nil when none.
+func nextElement(n *html.Node) *html.Node {
+	for s := n.NextSibling; s != nil; s = s.NextSibling {
+		if s.Type == html.ElementNode {
+			return s
+		}
+	}
+	return nil
 }

@@ -40,7 +40,21 @@ type Ask struct {
 	// and without the rerank's 2.9 s (p50) the first token met its bar,
 	// every other bar held and fact coverage rose.
 	Rerank bool `yaml:"rerank"`
+	// Auto is when the dashboard starts an answer by itself as the
+	// person's Enter shows a search's results, above them: questions (the
+	// default), for a search whose words read as a question (the word
+	// rules, ask.AutoScore, no model asked); always; or off. A search that
+	// doesn't start one offers it, a button away. See docs/decisions.md
+	// "Dashboard: one box that searches and answers".
+	Auto string `yaml:"auto"`
 }
+
+// The values of ask.auto.
+const (
+	AskAutoQuestions = "questions"
+	AskAutoAlways    = "always"
+	AskAutoOff       = "off"
+)
 
 // The bounds of the ask keys. At most 12 sources, so each still gets a
 // useful share of the writer's 8,192-token context beside the instructions
@@ -59,7 +73,7 @@ const (
 // first ask after a restart: gemma4:26b's cold load took 10.7 s on Ollama
 // 0.40.16, then the fitness check's three answers and the answer itself.
 func defaultAsk() Ask {
-	return Ask{Sources: 6, MaxTokens: 768, TimeoutSeconds: 90}
+	return Ask{Sources: 6, MaxTokens: 768, TimeoutSeconds: 90, Auto: AskAutoQuestions}
 }
 
 // askMeasured are the models measured as the answer writer against Ask's
@@ -92,8 +106,9 @@ func (c Config) AskOn() bool {
 // ask.enabled out and the answers role's model isn't measured.
 func (c Config) AskOffByDefault() bool { return c.Ask.Enabled == nil && !c.AskOn() }
 
-// validateAsk holds the ask keys to their bounds, on or off, so turning
-// Ask on never finds a config.yaml the daemon would then refuse.
+// validateAsk holds the ask keys to their bounds and ask.auto to its
+// values, on or off, so turning Ask on never finds a config.yaml the
+// daemon would then refuse.
 func validateAsk(a Ask) error {
 	for _, k := range []struct {
 		key       string
@@ -107,5 +122,9 @@ func validateAsk(a Ask) error {
 			return fmt.Errorf("%s must be in [%d, %d], got %d", k.key, k.lo, k.hi, k.v)
 		}
 	}
-	return nil
+	switch a.Auto {
+	case AskAutoQuestions, AskAutoAlways, AskAutoOff:
+		return nil
+	}
+	return fmt.Errorf("ask.auto must be %s, %s or %s, got %q", AskAutoQuestions, AskAutoAlways, AskAutoOff, a.Auto)
 }

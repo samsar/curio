@@ -65,7 +65,7 @@ var (
 
 // followUpRE finds an understood page's follow-up and its request.
 var followUpRE = regexp.MustCompile(`<p class="rerank-status js-only" id="rerank-status" hx-get="([^"]+)" ` +
-	`hx-trigger="load"`)
+	`hx-trigger="load, curio:rerank"`)
 
 // followUp is the request of p's follow-up, "" without one.
 func followUp(t *testing.T, p page) string {

@@ -717,6 +717,7 @@ func newDaemon(ctx context.Context, cfg config.Config, home *curiohome.Home, dim
 		return nil, err
 	}
 	apiDeps.Asker = asker
+	apiDeps.AskAuto = ask.OptionsFrom(cfg).Auto
 	return &daemon{apiDeps: apiDeps, pools: pools, drift: driftMonitor, keeper: keeper, scheduler: scheduler,
 		savedDates: savedDates, planner: planner, reranker: reranker, asker: asker, hold: hold, reembed: reembed,
 		summaries: feed}, nil

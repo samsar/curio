@@ -510,10 +510,9 @@ func TestUI_Search(t *testing.T) {
 		` hx-target="#results" hx-select="#results > *" hx-select-oob="#search-scope,#rerank-said:innerHTML"`+
 		` hx-swap="innerHTML" hx-push-url="true" hx-indicator="#understanding">`)
 	// A keystroke searches the words: its trigger is input (search, which
-	// Enter fires on a search box, would be a second request), or ask.js
-	// leaving Ask mode with other words, and its hx-include of the form
-	// leaves the submit button out.
-	assert.Contains(t, form, `hx-get="/ui/" hx-trigger="input changed delay:400ms, curio:search"`+
+	// Enter fires on a search box, would be a second request), and its
+	// hx-include of the form leaves the submit button out.
+	assert.Contains(t, form, `hx-get="/ui/" hx-trigger="input changed delay:400ms"`+
 		` hx-sync="closest .search-page:replace" hx-include="closest form"`)
 	assert.Contains(t, form, `hx-target="#results" hx-select="#results > *" `+
 		`hx-select-oob="#search-scope,#rerank-said:innerHTML" hx-swap="innerHTML"`)

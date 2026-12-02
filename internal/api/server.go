@@ -18,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/samsar/curio/internal/ask"
 	"github.com/samsar/curio/internal/curiohome"
 	"github.com/samsar/curio/internal/embedder"
 	"github.com/samsar/curio/internal/fetcher"
@@ -61,6 +62,7 @@ type Deps struct {
 	Planner         Planner  // understands a question for a search that asks; nil while search.understand is off
 	Reranker        Reranker // reorders a search's head when it asks; nil reports reranking off
 	Asker           Asker    // answers a question from the search's pages; nil answers off
+	AskAuto         ask.Auto // config ask.auto: when the dashboard starts an answer by itself; "" is ask.AutoQuestions
 	Insights        store.InsightStore
 	InsightEnabled  bool                            // config insight.enabled: gates POST /v1/interests/rebuild, and "off" in the interests' state
 	MapOff          bool                            // config insight.map: false: GET /v1/interests/map answers 404 map_off

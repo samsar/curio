@@ -63,13 +63,15 @@ import (
 // plan, and the page it rendered would rerank, while the person was only
 // typing.
 //
-// A whole page (never htmx's requests, whose answer is swapped into the
-// results alone) reads what the asker knows of its model, from memory, for
-// the switch to Ask mode. ?mode=ask opens the page in Ask mode, its
-// question in the box and nothing read for it: only Enter asks
-// (static/ask.js), so no address, reloaded or another site's, makes the
-// writer's model load. A page that can't ask searches the words instead,
-// and says why.
+// A page with a query offers its answer above its results (offer): it
+// starts by itself only for the person's own Enter, and only as ask.auto
+// says; every other page offers it a button away, but a keystroke's, which
+// box.js shows without either. A whole page (never htmx's requests, whose
+// answer is swapped into the results alone) reads what the asker knows of
+// its model, from memory, for the answer's region and its scripts. An
+// address of the old Ask mode, ?mode=ask with its question alone, searches
+// its words and offers the answer, asking no model as it loads; one whose
+// page can't answer says why.
 func (h pageHandlers) search(w http.ResponseWriter, r *http.Request) {
 	began := time.Now()
 	if speculative(r) && asksModel(r) {
@@ -91,16 +93,9 @@ func (h pageHandlers) search(w http.ResponseWriter, r *http.Request) {
 	if !htmx {
 		vm.Asking = h.asking()
 	}
-	if vm.Asked && (htmx || vm.CanAsk()) {
-		vm.Mode = ui.ModeAsk
-	}
 	status := http.StatusOK
 	if strings.TrimSpace(q) == "" {
 		vm.Home = h.home(r)
-		h.page(w, r, status, ui.PageSearch, vm)
-		return
-	}
-	if vm.AskMode() {
 		h.page(w, r, status, ui.PageSearch, vm)
 		return
 	}
@@ -147,6 +142,9 @@ func (h pageHandlers) search(w http.ResponseWriter, r *http.Request) {
 	if vm.Understood != nil && h.d.Planner != nil {
 		vm.Understood.Timeout = h.d.Planner.Timeout()
 	}
+	if err == nil {
+		vm.Offer, err = h.offer(r, req, resp, htmx, vm.Page)
+	}
 	if err != nil {
 		status, vm.Err = h.reportPanel(r, err)
 	}
@@ -154,6 +152,50 @@ func (h pageHandlers) search(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("HX-Push-Url", vm.Address())
 	}
 	h.page(w, r, status, ui.PageSearch, vm)
+}
+
+// offer is the answer the search page of req, which resp answered, offers
+// above its results (ui.AnswerOffer): its question, the plan it searched
+// by, the type it is limited to, and whether the answer starts by itself,
+// which only the person's own Enter does (selfStarted), as ask.auto says
+// (ask.Auto.Starts, words alone, no model asked). The answer reuses the
+// search: it is asked with the plan the page searched by, and understands
+// the question itself only when the page searched its words without asking
+// the planner, so no question is planned twice. Every page with a query
+// has one, so htmx's request of a page gets the page a plain GET gets;
+// box.js shows none for a keystroke's, whose typing hid the answer.
+func (h pageHandlers) offer(r *http.Request, req SearchRequest, resp SearchResponse, htmx bool,
+	page int) (*ui.AnswerOffer, error) {
+	o := &ui.AnswerOffer{Question: req.Query, Understand: !req.Understand && req.Plan == nil,
+		Start: selfStarted(r, req, htmx, page) && h.d.AskAuto.Starts(req.Query)}
+	if len(req.Filters.ContentType) == 1 {
+		o.Type = req.Filters.ContentType[0]
+	}
+	plan := req.Plan
+	if u := resp.Understanding; u != nil && u.Plan != nil {
+		plan = u.Plan
+	}
+	if plan != nil {
+		raw, err := json.Marshal(plan)
+		if err != nil {
+			return nil, fmt.Errorf("encode the plan for the answer: %w", err)
+		}
+		o.Plan = string(raw)
+	}
+	return o, nil
+}
+
+// selfStarted reports whether the search page r asks for is the person's
+// own Enter, the one page whose answer may start by itself: htmx's request
+// of the form's submit, which asked the planner (understand=1, the
+// dashboard's own request: planParams), for the first page, and not htmx
+// restoring a page from history. A reload, back and forward load the
+// plan's address htmx pushed, never Enter's; another site's link, a
+// browser's guess, a keystroke, a later page, a type, a chip, an order's
+// or a plan's address and ?mode=ask are each a page of their own that
+// asks no planner, or is refused or declined first.
+func selfStarted(r *http.Request, req SearchRequest, htmx bool, page int) bool {
+	return htmx && req.Understand && page == 1 && r.Header.Get("HX-History-Restore-Request") != "true"
 }
 
 // rerankParams reads how the head of the search page's plan's ranking is
@@ -285,7 +327,7 @@ const (
 	followUpKept     = "kept"     // curio's order kept with nothing to say: a 204
 	followUpNote     = "note"     // curio's order kept, and the note why
 	followUpFailed   = "failed"   // the search failed (a 5xx, logged at ERROR) or was refused (a 4xx): a 204
-	followUpAborted  = "aborted"  // the page aborted it (a keystroke, Enter, a page, Ask) or was left: a 499
+	followUpAborted  = "aborted"  // the page aborted it (a keystroke, Enter, a page) or was left: a 499
 )
 
 // answerFollowUp answers an understood page's follow-up, which htmx sent
@@ -340,11 +382,10 @@ func (h pageHandlers) answerFollowUp(w http.ResponseWriter, r *http.Request, vm 
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// modeParam checks the search page's ?mode: ui.ModeSearch, the default,
-// or ui.ModeAsk, which takes the question (q) alone, since an address in
-// Ask mode searches nothing and asks nothing as it loads: a parameter of a
-// search's would be one it drops. Anything else is a requestError, before
-// anything is read.
+// modeParam checks the search page's ?mode, which its box no longer has:
+// ui.ModeSearch, or ui.ModeAsk, an address of the old Ask mode, which held
+// the question (q) alone and still takes nothing else, as it was made.
+// Anything else is a requestError, before anything is read.
 func modeParam(r *http.Request) error {
 	query := r.URL.Query()
 	switch mode := query.Get(ui.ModeParam); mode {

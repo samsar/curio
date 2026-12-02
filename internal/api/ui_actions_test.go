@@ -267,7 +267,7 @@ func TestAskShell(t *testing.T) {
 	require.NoError(t, err)
 	ops := specOperations(loadSpec(t))
 
-	resp := s.do(t, request{method: http.MethodGet, path: "/ui/?q=kafka&mode=ask"})
+	resp := s.do(t, request{method: http.MethodGet, path: "/ui/"})
 	require.Equal(t, http.StatusOK, resp.status, resp.body)
 	uitest.AssertInert(t, resp.body)
 	page, err := html.Parse(strings.NewReader(resp.body))
@@ -285,15 +285,38 @@ func TestAskShell(t *testing.T) {
 	pattern := index.Find(chi.NewRouteContext(), http.MethodPost, src.Path)
 	require.Equal(t, "/v1/ask", pattern)
 	assert.Contains(t, ops, "POST "+pattern, "the spec documents it")
-	for attr, want := range map[string]string{"data-page": "/ui/", "data-document-page": "/ui/documents/",
+	for attr, want := range map[string]string{"data-document-page": "/ui/documents/",
 		"data-interest-page": "/ui/interests/", "data-unsorted-page": "/ui/interests/unsorted"} {
 		assert.Equal(t, want, nodeAttr(shell, attr), attr)
 	}
 
-	asked := s.do(t, request{method: http.MethodPost, path: src.Path, contentType: "application/json",
-		body: `{"question":"kafka"}`})
-	require.Equal(t, http.StatusOK, asked.status, asked.body)
-	assert.Equal(t, "application/x-ndjson", asked.contentType)
-	require.Len(t, asker.requests(), 1)
-	assert.Equal(t, "kafka", asker.requests()[0].Question)
+	// The three bodies ask.js sends: the page's plan, as its cue carries it,
+	// with its type; understanding off, for a page that asked the planner
+	// and got no plan; and understanding left to the ask, for a page that
+	// searched its words. None reranks.
+	plan, err := json.Marshal(PlanJSON{Kind: "list"})
+	require.NoError(t, err)
+	for _, body := range []string{
+		`{"question":"kafka","rerank":false,"plan":` + string(plan) + `,"filters":{"content_type":["pdf"]}}`,
+		`{"question":"kafka","rerank":false,"understand":false}`,
+		`{"question":"kafka","rerank":false}`,
+	} {
+		asked := s.do(t, request{method: http.MethodPost, path: src.Path, contentType: "application/json", body: body})
+		require.Equal(t, http.StatusOK, asked.status, asked.body)
+		assert.Equal(t, "application/x-ndjson", asked.contentType)
+	}
+	reqs := asker.requests()
+	require.Len(t, reqs, 3)
+	for i, r := range reqs {
+		assert.Equal(t, "kafka", r.Question)
+		require.NotNil(t, r.Rerank, i)
+		assert.False(t, *r.Rerank, "no rerank: %d", i)
+	}
+	require.NotNil(t, reqs[0].Plan)
+	assert.Equal(t, "list", string(reqs[0].Plan.Kind))
+	assert.False(t, reqs[0].Understand, "a plan supplied is understood already")
+	assert.Equal(t, []string{"pdf"}, reqs[0].Filters.ContentType)
+	assert.False(t, reqs[1].Understand)
+	assert.Nil(t, reqs[1].Plan)
+	assert.True(t, reqs[2].Understand)
 }

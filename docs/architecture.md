@@ -156,8 +156,9 @@ all fetch/index/search/insight workflows.
   `search.js` keeps a keystroke's search, still waiting out its delay,
   from replacing the understood search Enter sent, and an error answer
   to the follow-up that reorders an understood search's head from
-  wiping its results; its `ask.js` streams a question asked in Ask mode
-  from `POST /v1/ask` into the page as text; `theme.js`, loaded
+  wiping its results; its `box.js` decides when the answer above the
+  results starts (the person's own Enter, as `ask.auto` says) and its
+  `ask.js` streams it from `POST /v1/ask` into the page as text; `theme.js`, loaded
   first on every page, applies and keeps the header button's theme
   choice. Every response
   carries a strict CSP. See `docs/ui.md`, and decisions.md "Dashboard:
@@ -166,8 +167,9 @@ all fetch/index/search/insight workflows.
   becomes Status", "Dashboard: actions through /v1, sent by a
   first-party module", "Library: a Date saved order lists saves",
   "Dashboard: the Failures tab", "Dashboard: a quieter home, saves
-  first, a theme button", "Dashboard: Ask mode" and "Dashboard:
-  reranking after the instant results"
+  first, a theme button", "Dashboard: Ask mode", "Dashboard:
+  reranking after the instant results" and "Dashboard: one box that
+  searches and answers"
 - Internal worker pools process jobs from the SQLite-backed queue: fetch,
   index, cluster (one goroutine), cards (one goroutine, which embeds
   the documents' stale cards) and summarize (one goroutine, the summary

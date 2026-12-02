@@ -1013,19 +1013,47 @@ body:has(#show-scores:checked) .score { display: inline; }
    way, so neither moves the results. */
 .rerank-status { display: flex; align-items: center; gap: var(--s2); min-height: 1.5rem; color: var(--text-3); font-size: var(--fs-xs); }
 
-/* Ask mode -------------------------------------------------------------------
-   The switch sits over the box; the page's data-mode, which ask.js sets,
-   shows the search's results or the answer, never both. Without
-   JavaScript the switch and the answer stay hidden (js-only), and the
-   page searches. The answer keeps the reading measure, and the line of
-   what it is busy with holds its height, so the answer doesn't move when
-   it clears. */
-.search-modes { margin-bottom: var(--s3); }
-:root[data-js] .search-page[data-mode="ask"] #results,
-:root[data-js] .search-page[data-mode="ask"] #search-scope,
-:root[data-js] .search-page[data-mode="ask"] #understanding { display: none; }
-:root[data-js] .search-page[data-mode="search"] #ask { display: none; }
-.ask { width: 100%; max-width: 80%; margin: 0 auto; }
+/* The answer ----------------------------------------------------------------
+   One box searches and answers: the answer's region sits above the
+   results, at every width, in their column, outside their live region.
+   Its data-state, which box.js and ask.js set, shows one thing: nothing
+   (idle: no query, or a keystroke's results), the button that offers the
+   answer (offer), the box while the answer is written and once it is
+   (asking, answered), or one quiet line (line: none of the pages answers,
+   nothing to answer from, a model held or failed). Without JavaScript the
+   region stays hidden (js-only), and the page searches. The box clamps a
+   long answer to eight of its lines, so the first results stay in view;
+   Show more, which shows only when it clamped, opens it. The line of what
+   the answer is busy with holds its height, so the answer doesn't move
+   when it clears. */
+.ask { width: 100%; max-width: 80%; margin: 0 auto var(--s5); }
+.ask[data-state="idle"] { display: none; }
+.ask:not([data-state="offer"]) .ask-start,
+.ask[data-state="offer"] .ask-progress,
+.ask[data-state="offer"] .ask-body,
+.ask[data-state="line"] .ask-progress,
+.ask[data-state="line"] .ask-body,
+.ask[data-state="answered"] .ask-progress { display: none; }
+.ask[data-state="asking"], .ask[data-state="answered"] {
+  padding: var(--s4) var(--s5);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.ask-start svg { color: var(--accent-text); }
+.ask-body { max-height: calc(8 * var(--lh-read) * var(--fs-md)); overflow: hidden; }
+.ask[data-open="true"] .ask-body { max-height: none; overflow: visible; }
+.ask-more {
+  display: none; margin-top: var(--s2); padding: var(--s1) 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent-text); font: inherit; font-weight: var(--fw-medium);
+}
+.ask[data-state="answered"][data-clamped="true"] .ask-more { display: inline-flex; }
+.ask-more:hover { text-decoration: underline; }
+/* The line is #ask-status, which announces how the answer ended: the one
+   thing shown in the line's state, read but not shown in the box's. */
+.ask[data-state="line"] #ask-status { color: var(--text-3); font-size: var(--fs-sm); }
+.ask:not([data-state="line"]) #ask-status {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .ask-progress { min-height: 1.5rem; color: var(--text-3); font-size: var(--fs-sm); }
 .ask-answer { max-width: 70ch; font-size: var(--fs-md); line-height: var(--lh-read); white-space: pre-wrap; }
 .ask-answer:empty, .ask-notes:empty, .ask-evidence:empty, .ask-table:empty, .ask-sources:empty,
@@ -1096,6 +1124,16 @@ main.page:has(.landing) { padding-bottom: var(--s6); }
 .explore-line a:hover { color: var(--accent-text); text-decoration: none; }
 .explore-line .unlabeled { color: var(--text-3); font-style: italic; }
 .explore-line .all { grid-row: 1; grid-column: 2; color: var(--accent-text); font-weight: var(--fw-medium); white-space: nowrap; }
+
+/* The example questions: under the box, in its column, the landing's
+   space below them; one line each, cut short, the whole on hover. */
+.examples { width: 100%; max-width: 80%; margin: 0 auto auto; font-size: var(--fs-sm); }
+.examples ul { display: flex; flex-direction: column; gap: var(--s2); list-style: none; padding: 0; margin: 0; }
+.examples a {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-2);
+}
+.examples a:hover { color: var(--accent-text); text-decoration: none; }
 
 /* Document ------------------------------------------------------------------ */
 
@@ -1471,7 +1509,7 @@ td .badge.fit-new { margin-top: var(--s1); }
   .grid-3, .grid-2, .interest-grid, .controls { grid-template-columns: minmax(0, 1fr); }
   .span-2 { grid-column: auto; }
   .page-head h1, .doc-head h1 { font-size: var(--fs-xl-sm); }
-  .search-hero, #results > .results, .ask { max-width: none; }
+  .search-hero, #results > .results, .ask, .examples { max-width: none; }
   .searchbox input[type="search"] { padding-right: 3.25rem; height: 3rem; }
   .searchbox .btn .label { display: none; }
   .searchbox .btn { width: 2.4rem; padding: 0; }

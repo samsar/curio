@@ -73,7 +73,7 @@ func TestMapScripts(t *testing.T) {
 	for _, e := range entries {
 		static = append(static, e.Name())
 	}
-	assert.ElementsMatch(t, append([]string{"app.css", "actions.js", "search.js", "ask.js", "answer.js", "theme.js",
+	assert.ElementsMatch(t, append([]string{"app.css", "actions.js", "search.js", "ask.js", "answer.js", "box.js", "theme.js",
 		"htmx-" + htmxVersion + ".min.js"}, want...), static)
 }
 
