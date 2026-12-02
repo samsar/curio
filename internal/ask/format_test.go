@@ -1,6 +1,7 @@
 package ask
 
 import (
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -350,21 +351,40 @@ func TestFormat_Hostile(t *testing.T) {
 		small := strings.Repeat(unit, 4096/len(unit)+1)
 		large := strings.Repeat(small, 16)
 		assertFormatted(t, small, citedIn(small))
-		ratio := float64(formatTime(large)) / float64(formatTime(small))
+		ratio := growth(small, large, 64)
 		assert.Less(t, ratio, 64.0, "%s: %d bytes took %.1f times as long as %d", name, len(large), ratio, len(small))
 	}
 }
 
-// formatTime is the least of a few timings of formatting answer.
-func formatTime(answer string) time.Duration {
-	cited := citedIn(answer)
-	best := time.Duration(1<<63 - 1)
-	for range 5 {
-		began := time.Now()
-		Format(answer, cited)
-		best = min(best, max(time.Since(began), time.Microsecond))
+// growth is how many times as long formatting large takes as formatting
+// small: the least of up to three tries, ending at the first under bound.
+// Each try times the two in turn, five rounds, and takes the least of
+// each, so a machine that turns busy partway (CI runs packages side by
+// side) slows both alike, where timing one and then the other made the
+// later look slower. A parser that costs the square of its input fails
+// every try: sixteen times the input takes about 256 times as long,
+// against a linear one's 16.
+func growth(small, large string, bound float64) float64 {
+	smallCited, largeCited := citedIn(small), citedIn(large)
+	ratio := math.Inf(1)
+	for range 3 {
+		s, l := time.Duration(math.MaxInt64), time.Duration(math.MaxInt64)
+		for range 5 {
+			s = min(s, formatOnce(small, smallCited))
+			l = min(l, formatOnce(large, largeCited))
+		}
+		if ratio = min(ratio, float64(l)/float64(s)); ratio < bound {
+			break
+		}
 	}
-	return best
+	return ratio
+}
+
+// formatOnce is how long formatting answer takes, at least a microsecond.
+func formatOnce(answer string, cited []CitedAt) time.Duration {
+	began := time.Now()
+	Format(answer, cited)
+	return max(time.Since(began), time.Microsecond)
 }
 
 // FuzzFormat: whatever the writer writes, the blocks are its own text
