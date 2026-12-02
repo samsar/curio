@@ -147,15 +147,25 @@ func TestStylesheet(t *testing.T) {
 		"col.c-marker": "3.5rem", "col.c-label": "16rem", "col.c-period": "5rem", "col.c-total": "5rem"} {
 		assert.Equal(t, width, declarations(ruleFor(t, rules, "", col).body)["width"], col)
 	}
-	// The search page shows the search's results or the answer, by its
-	// mode, once JavaScript runs; the answer at its reading measure, its
-	// lines as written.
-	for _, selector := range []string{`:root[data-js] .search-page[data-mode="ask"] #results`,
-		`:root[data-js] .search-page[data-mode="ask"] #search-scope`,
-		`:root[data-js] .search-page[data-mode="ask"] #understanding`,
-		`:root[data-js] .search-page[data-mode="search"] #ask`} {
+	// The answer's region above the results shows one thing by its state:
+	// nothing while idle, the button alone while it offers, the line alone
+	// for a refusal, hold or failure; the box clamps the answer to eight of
+	// its lines until Show more opens it, which shows only when it clamped;
+	// #ask-status is shown only as the line, and read, not shown, in the box.
+	for _, selector := range []string{`.ask[data-state="idle"]`, `.ask:not([data-state="offer"]) .ask-start`,
+		`.ask[data-state="offer"] .ask-body`, `.ask[data-state="line"] .ask-body`,
+		`.ask[data-state="line"] .ask-progress`, `.ask-more`} {
 		assert.Equal(t, "none", declarations(ruleFor(t, rules, "", selector).body)["display"], selector)
 	}
+	clamp := declarations(ruleFor(t, rules, "", ".ask-body").body)
+	assert.Equal(t, "calc(8 * var(--lh-read) * var(--fs-md))", clamp["max-height"], "eight of the answer's lines")
+	assert.Equal(t, "hidden", clamp["overflow"])
+	assert.Equal(t, "none", declarations(ruleFor(t, rules, "", `.ask[data-open="true"] .ask-body`).body)["max-height"])
+	assert.Equal(t, "inline-flex", declarations(ruleFor(t, rules, "",
+		`.ask[data-state="answered"][data-clamped="true"] .ask-more`).body)["display"])
+	hidden := declarations(ruleFor(t, rules, "", `.ask:not([data-state="line"]) #ask-status`).body)
+	assert.Equal(t, "rect(0 0 0 0)", hidden["clip"], "read, not shown")
+	assert.Equal(t, "absolute", hidden["position"])
 	answer := declarations(ruleFor(t, rules, "", ".ask-answer").body)
 	assert.Equal(t, "70ch", answer["max-width"])
 	assert.Equal(t, "pre-wrap", answer["white-space"], "the text as it streams")

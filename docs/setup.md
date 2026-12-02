@@ -1119,6 +1119,7 @@ or by `--mode answer|evidence|interests|list`:
 | `ask.max_tokens` | 768 | the longest answer, in tokens, 128 to 2048; one cut there is marked truncated |
 | `ask.timeout_seconds` | 90 | a whole ask, 15 to 300: waiting for the model to load and pass its check, the search and the answer |
 | `ask.rerank` | false | reorder an ask's search head with the reranker before its sources are read (`search.rerank` governs searches); a request's own choice wins. Off by the measurement: the writer reads its sources itself, and the rerank's seconds cost the first token its bar |
+| `ask.auto` | questions | when the dashboard starts the answer above a search's results by itself, as you press Enter: `questions`, for a search whose words read as a question (word rules, no model asked; English word lists, so another language starts on its "?"); `always`; or `off`. Any search that doesn't start one shows an **Answer this** button. A reload, back, forward or a link never starts one |
 
 Before its first answer the writer's model must pass a fitness check: three
 made-up questions, one a source answers, one none does, and one whose

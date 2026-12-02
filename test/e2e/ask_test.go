@@ -103,3 +103,82 @@ func TestDaemon_AnswersAQuestion(t *testing.T) {
 	assert.Equal(t, "fit", health.Asking.Check)
 	assert.Equal(t, "answered", health.Asking.LastStatus)
 }
+
+// TestDaemon_AnswerEndsWhenThePageLeaves: an answer the page stops, a
+// keystroke, a new Enter or the page left aborting its request, ends in
+// the daemon: its request to the model ends within seconds, mid-answer,
+// so the writer stops generating, and the next question is answered whole
+// rather than waiting behind it.
+func TestDaemon_AnswerEndsWhenThePageLeaves(t *testing.T) {
+	ctx := context.Background()
+	ollama, ollamaURL := serveOllama(t, digestA, "0.34.4")
+	ollama.answers, ollama.stall, ollama.stalled = true, "stalls", make(chan struct{})
+	pages := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, articleHTML())
+	}))
+	t.Cleanup(pages.Close)
+	listen := freeLoopbackAddr(t)
+	home := newHome(t, listen, ollamaURL)
+	cfg, err := os.ReadFile(home.ConfigPath())
+	require.NoError(t, err)
+	answering := strings.Replace(string(cfg), "generation:\n", "generation:\n  base_url: "+strconv.Quote(ollamaURL)+"\n", 1) +
+		"ask:\n  enabled: true\n"
+	require.NoError(t, os.WriteFile(home.ConfigPath(), []byte(answering), 0o600))
+	baseURL := "http://" + listen
+	ctl := daemonctl.New(home, daemonBin, baseURL)
+	t.Cleanup(func() {
+		if st, err := ctl.Status(context.Background()); err == nil && st.State == daemonctl.Running && st.PID > 0 {
+			_ = syscall.Kill(st.PID, syscall.SIGKILL)
+		}
+	})
+	require.NoError(t, ctl.EnsureRunning(ctx), logTail(home))
+	c := client.New(baseURL)
+	created, err := c.CreateBookmark(ctx, client.CreateBookmarkRequest{URL: pages.URL + "/zymurgy"})
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		d, err := c.GetDocument(ctx, *created.Bookmark.DocumentID)
+		return err == nil && d.State == string(store.DocStateFetched)
+	}, 30*time.Second, 50*time.Millisecond, logTail(home))
+
+	// The page's ask, as ask.js sends it, left once its first words arrive.
+	page, leave := context.WithCancel(ctx)
+	req, err := http.NewRequestWithContext(page, http.MethodPost, baseURL+"/v1/ask",
+		strings.NewReader(`{"question":"what is the chemistry of zymurgy that stalls","rerank":false}`))
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err, logTail(home))
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	dec := json.NewDecoder(resp.Body)
+	for {
+		var e struct {
+			Type string `json:"type"`
+		}
+		require.NoError(t, dec.Decode(&e), logTail(home))
+		if e.Type == "delta" {
+			break
+		}
+	}
+	leave()
+	select {
+	case <-ollama.stalled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the daemon's request to the model outlived the page by 5 s\n" + logTail(home))
+	}
+
+	var status string
+	require.NoError(t, c.Ask(ctx, client.AskRequest{Question: "what is the chemistry of zymurgy"},
+		func(e client.AskEvent) error {
+			if e.Type == "done" {
+				var d struct {
+					Status string `json:"status"`
+				}
+				require.NoError(t, json.Unmarshal(e.Raw, &d))
+				status = d.Status
+			}
+			return nil
+		}), logTail(home))
+	assert.Equal(t, "answered", status, "the next question answered whole")
+}

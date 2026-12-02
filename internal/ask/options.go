@@ -37,6 +37,9 @@ type Options struct {
 	// Rerank is whether an ask that leaves it to the daemon reorders its
 	// search's head with the reranker (ask.rerank).
 	Rerank bool
+	// Auto is when the dashboard starts an answer by itself (ask.auto),
+	// which the daemon hands its pages; the asker reads none of it.
+	Auto Auto
 	// Model is the answers role's writing model, as the role resolves it.
 	Model config.ModelSpec
 	// KeepAlive is how long the model stays loaded after an answer, a
@@ -88,6 +91,7 @@ func OptionsFrom(c config.Config) Options {
 		MaxTokens:    c.Ask.MaxTokens,
 		Timeout:      time.Duration(c.Ask.TimeoutSeconds) * time.Second,
 		Rerank:       c.Ask.Rerank,
+		Auto:         Auto(c.Ask.Auto),
 		Model:        model,
 		KeepAlive:    c.KeepAliveOf(config.RoleAnswers),
 		Shared:       c.SharesModel(config.RoleAnswers),

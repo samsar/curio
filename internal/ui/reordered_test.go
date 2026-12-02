@@ -58,10 +58,13 @@ func TestSearch_RankingRegion(t *testing.T) {
 }
 
 // TestSearch_FollowUp: an understood page's follow-up is one element, the
-// head's slot, that htmx loads once: its own page, its plan reordered,
-// never understood again; it replaces #ranking with the answer's, and a
-// keystroke, Enter or a page aborts it, or drops it while one is in
-// flight. Its pending line names the model, and shows only while it waits.
+// head's slot, that htmx loads once, as it is shown or, when an answer is
+// being written then, once the answer ends or a bounded wait passes
+// (curio:rerank, which ask.js sends): its own page, its plan reordered,
+// never understood again; it
+// replaces #ranking with the answer's, and a keystroke, Enter or a page
+// aborts it, or drops it while one is in flight. Its pending line names
+// the model, and shows only while it waits.
 func TestSearch_FollowUp(t *testing.T) {
 	r := newRenderer(t)
 	s := Search{Layout: Layout{Nav: NavSearch}, Query: "kafka", Type: "pdf", Plan: "tok", Page: 1,
@@ -69,7 +72,8 @@ func TestSearch_FollowUp(t *testing.T) {
 	out := render(t, r, PageSearch, s)
 	assert.Equal(t, 1, strings.Count(out, `id="rerank-status"`))
 	assert.Contains(t, out, `<div id="ranking"><p class="rerank-status js-only" id="rerank-status" `+
-		`hx-get="/ui/?content_type=pdf&amp;plan=tok&amp;q=kafka&amp;rerank=1" hx-trigger="load" hx-target="#ranking" `+
+		`hx-get="/ui/?content_type=pdf&amp;plan=tok&amp;q=kafka&amp;rerank=1" hx-trigger="load, curio:rerank" `+
+		`hx-target="#ranking" `+
 		`hx-select="#ranking" hx-select-oob="#rerank-said:innerHTML" hx-swap="outerHTML" `+
 		`hx-sync="closest .search-page:abort">`+
 		`<span class="htmx-indicator spinner" aria-hidden="true"></span>`+
@@ -79,7 +83,7 @@ func TestSearch_FollowUp(t *testing.T) {
 	s.Reorder, s.Order, s.Reordered = nil, "ord", &Reordered{Status: ReorderedByModel, Model: "m:1"}
 	out = render(t, r, PageSearch, s)
 	assert.Contains(t, out, `<div id="ranking"><p class="rerank-status" id="rerank-status">Reordered by m:1</p>`)
-	assert.NotContains(t, out, `hx-trigger="load"`, "the reordered page sends nothing more")
+	assert.NotContains(t, out, `hx-trigger="load`, "the reordered page sends nothing more")
 }
 
 // TestSearch_FollowUpKeepsTheTime: the results head's time is how long

@@ -7,10 +7,8 @@
    words' page shown. htmx keeps the delay's timer to itself, and with
    allowEval off no trigger filter can say "unless submitted since", so a
    field's request is dropped here, as htmx confirms it, while its form
-   has been submitted since the field last changed: all but ask.js's
-   curio:search, sent on leaving Ask, when no understanding is on its way
-   (entering Ask aborted it). Typing after Enter searches as before, and
-   replaces the understanding. An understood page's follow-up
+   has been submitted since the field last changed. Typing after Enter
+   searches as before, and replaces the understanding. An understood page's follow-up
    (#rerank-status) swaps no error in: the pages swap 4xx and 5xx answers,
    and one there would wipe the results it was sent to reorder. Its answer
    is swapped in silently: #results, a live region, reads out the searches
@@ -36,10 +34,9 @@
   });
   document.addEventListener('htmx:confirm', function (event) {
     const elt = event.detail.elt;
-    const leavingAsk = event.detail.triggeringEvent?.type === 'curio:search';
     if (elt instanceof HTMLFormElement) {
       submitted = elt;
-    } else if (submitted !== null && elt.form === submitted && !leavingAsk) {
+    } else if (submitted !== null && elt.form === submitted) {
       event.preventDefault();
     }
   });

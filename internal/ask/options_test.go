@@ -75,6 +75,8 @@ func TestOptionsFrom_MapsEveryAskKey(t *testing.T) {
 				v.Set(reflect.ValueOf(new(was == nil)))
 			case int:
 				v.SetInt(int64(was + 1))
+			case string:
+				v.SetString(map[string]string{config.AskAutoQuestions: config.AskAutoOff}[was])
 			default:
 				t.Fatalf("no non-default value for a %T field; add one", was)
 			}

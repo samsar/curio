@@ -103,6 +103,11 @@ type fakeOllama struct {
 	// the source that shares the most of the question's words, the
 	// abstention when none does, which passes the writer's fitness check.
 	answers bool
+	// stall, when set, holds an answer to a question holding it after its
+	// first piece until the daemon's request to the fake ends, as a page
+	// left mid-answer would have it end, and then closes stalled.
+	stall   string
+	stalled chan struct{}
 
 	mu                    sync.Mutex
 	digest, version, salt string
@@ -213,7 +218,7 @@ func (f *fakeOllama) generate(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case f.answers && req.Stream:
-		f.answer(w, *req.Prompt)
+		f.answer(w, r, *req.Prompt)
 		return
 	case f.reranks && req.Logprobs:
 		f.firstTokens(w, *req.Prompt)
@@ -321,8 +326,9 @@ func answerOverlap(question, text string) int {
 // source sharing the most of the question's words, then a list's item
 // citing it again, in Markdown the prompt allows, in two pieces split
 // inside a citation's line; or the abstention when no source shares one.
-// What a source asks is never followed.
-func (f *fakeOllama) answer(w http.ResponseWriter, prompt string) {
+// What a source asks is never followed. A question holding stall is held
+// after its first piece until r ends.
+func (f *fakeOllama) answer(w http.ResponseWriter, r *http.Request, prompt string) {
 	_, question, _ := strings.Cut(prompt, "\nQuestion: ")
 	best, most := "", 0
 	for _, m := range sourceRE.FindAllStringSubmatch(prompt, -1) {
@@ -339,6 +345,15 @@ func (f *fakeOllama) answer(w http.ResponseWriter, prompt string) {
 		assert.NoError(f.t, err)
 		fmt.Fprintf(w, "%s\n", line)
 		w.(http.Flusher).Flush()
+		if f.stall != "" && strings.Contains(question, f.stall) {
+			select {
+			case <-r.Context().Done():
+				close(f.stalled)
+			case <-time.After(time.Minute):
+				f.t.Error("the daemon kept its request to the model a minute after the page left")
+			}
+			return
+		}
 	}
 	fmt.Fprint(w, `{"response":"","done":true,"done_reason":"stop","context":[1,2,3]}`+"\n")
 }

@@ -473,14 +473,15 @@ type Search struct {
 	// Star is the one ask for a star on GitHub, under the results of the
 	// search that made it (NewStarAsk); nil on every other page.
 	Star *StarAsk
-	// Mode is the mode the page opens in: ModeSearch ("" too) or ModeAsk.
-	// Asked is whether its address asked for ModeAsk, which a page that
-	// can't ask says it searched in place of.
-	Mode  string
+	// Asked is whether its address asked for the old Ask mode (ModeAsk),
+	// which a page that can't answer says it searched in place of.
 	Asked bool
 	// Asking is what the page knows of Ask; nil for an htmx request,
 	// whose answer is swapped into the results alone, so it reads none.
 	Asking *Asking
+	// Offer is the answer the page offers above its results; nil without a
+	// query.
+	Offer *AnswerOffer
 }
 
 // StarAsk is the ask for a star on GitHub: a quiet line under a search's
@@ -613,10 +614,12 @@ type SearchHome struct {
 	AllInterests int
 }
 
+// Examples are the questions the empty home offers, built from its
+// largest interests (exampleQuestions).
+func (h SearchHome) Examples() []ExampleQuestion { return exampleQuestions(h.Interests) }
+
 // Placeholder is the search box's placeholder: how many documents there
-// are to search, when the home knows. It is Search's in either mode: a
-// page opened in Ask mode searches without JavaScript, and ask.js gives
-// the box Ask's words where it runs.
+// are to search, when the home knows.
 func (s Search) Placeholder() string {
 	if s.Home == nil || s.Home.Searchable <= 0 {
 		return "Search your library"

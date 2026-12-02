@@ -163,10 +163,8 @@ func TestActionsScript(t *testing.T) {
 // TestSearchScript: search.js, which only the search page loads, is one
 // strict IIFE of a few lines that sends nothing: it listens for typing;
 // for htmx confirming a request, and drops a field's request while its
-// form was submitted since the field changed (search.html says why), but
-// never ask.js's curio:search, its search of the box's words on leaving
-// Ask, which has no understanding on its way to replace; and for htmx
-// about to swap, and swaps no error answer to the follow-up of an
+// form was submitted since the field changed (search.html says why); and
+// for htmx about to swap, and swaps no error answer to the follow-up of an
 // understood page in, and the rest of its answers with #results' live
 // region off, every other swap with it on; and, once the follow-up's
 // answer is swapped in, gives focus that fell to the body, from a result
@@ -174,8 +172,8 @@ func TestActionsScript(t *testing.T) {
 // to that element, else to the title of the result now in its place, else
 // the first result's, never taking it from outside #ranking or from where
 // it went since. It uses nothing actions.js may not, nor fetch: 40 lines,
-// 5 for the silent swap, 1 for letting curio:search through, and 23 for
-// focus kept across the reorder, 7 of them the header saying what it does.
+// 5 for the silent swap, and 23 for focus kept across the reorder, 7 of
+// them the header saying what it does.
 func TestSearchScript(t *testing.T) {
 	src, err := fs.ReadFile(files, "static/search.js")
 	require.NoError(t, err)
@@ -192,9 +190,9 @@ func TestSearchScript(t *testing.T) {
 	require.Len(t, listened, 4)
 	assert.Equal(t, []string{"input", "htmx:confirm", "htmx:beforeSwap", "htmx:afterSwap"},
 		[]string{listened[0][1], listened[1][1], listened[2][1], listened[3][1]})
-	assert.Contains(t, code, "const leavingAsk = event.detail.triggeringEvent?.type === 'curio:search';")
-	assert.Contains(t, code, "} else if (submitted !== null && elt.form === submitted && !leavingAsk) {\n"+
-		"      event.preventDefault();", "a field's request dropped after a submit, but ask.js's on leaving Ask")
+	assert.Contains(t, code, "} else if (submitted !== null && elt.form === submitted) {\n"+
+		"      event.preventDefault();", "a field's request dropped after a submit")
+	assert.NotContains(t, code, "curio:search", "the box has no second trigger to let through")
 	assert.Contains(t, code, "const followUp = event.detail.requestConfig.elt.id === 'rerank-status';")
 	assert.Contains(t, code, "if (followUp && event.detail.isError) {\n      event.detail.shouldSwap = false;")
 	assert.Contains(t, code, "results?.setAttribute('aria-live', followUp ? 'off' : 'polite');",

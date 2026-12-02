@@ -6,17 +6,16 @@ import (
 	"time"
 )
 
-// The search page's modes: what its box does with the words in it.
-// ModeSearch, the default, searches them as they are typed; ModeAsk asks
-// them as a question on Enter (static/ask.js).
+// The values of the search page's ?mode, which its box no longer has: an
+// address from when it had (ModeAsk, with its question alone) searches
+// the question's words and offers its answer, asking no model as it
+// loads.
 const (
 	ModeSearch = "search"
 	ModeAsk    = "ask"
 )
 
-// ModeParam is the search page's query parameter of its mode. An address
-// in Ask mode names its question and the mode alone, and is asked nothing
-// as it loads: only Enter asks.
+// ModeParam is the search page's query parameter of its old mode.
 const ModeParam = "mode"
 
 // AskOff is why the search page can't ask a question, as the page words
@@ -50,30 +49,31 @@ type Asking struct {
 // The notes ask.js shows beside a status's, each Go's words, never the
 // daemon's: an answer's flags (partial, uncited, invalid citations); the
 // evidence route's pages judged with none for or against the claim, or
-// not judged; an ask that ended without its done event, by why: the
-// daemon's own failure (its error event), a refusal before the stream,
-// by kind (the question, curio busy with other asks, curio starting, any
-// other), the connection lost, or the answer left for Search; and the
-// line naming the request, which the daemon's log names too.
+// not judged; an answer that says none of the pages answers the question;
+// an ask that ended without its done event, by why: the daemon's own
+// failure (its error event), a refusal before the stream, by kind (the
+// question, curio busy with other asks, curio starting, any other), or the
+// connection lost; and the line naming the request, which the daemon's
+// log names too.
 const (
 	askNotePartial  = "partial"
 	askNoteUncited  = "uncited"
 	askNoteInvalid  = "invalid"
 	askNoteUnsided  = "unsided"
 	askNoteUnjudged = "unjudged"
+	askNoteAbstain  = "abstained"
 	askNoteFailed   = "failed"
 	askNoteQuestion = "question"
 	askNoteBusy     = "busy"
 	askNoteStarting = "starting"
 	askNoteRefused  = "refused"
 	askNoteLost     = "lost"
-	askNoteStopped  = "stopped"
 	askNoteRequest  = "request"
 )
 
 // askNotes are the notes ask.js shows beside the statuses'.
 var askNotes = []string{askNotePartial, askNoteUncited, askNoteInvalid, askNoteUnsided, askNoteUnjudged,
-	askNoteFailed, askNoteQuestion, askNoteBusy, askNoteStarting, askNoteRefused, askNoteLost, askNoteStopped,
+	askNoteAbstain, askNoteFailed, askNoteQuestion, askNoteBusy, askNoteStarting, askNoteRefused, askNoteLost,
 	askNoteRequest}
 
 // startingProblem is the problem type of a starting daemon's every answer
@@ -81,55 +81,47 @@ var askNotes = []string{askNotePartial, askNoteUncited, askNoteInvalid, askNoteU
 // a 503 of a daemon starting from one of a daemon busy with other asks.
 const startingProblem = "urn:curio:problem:daemon-starting"
 
-// The words of the search page's box and its button in each mode.
-const (
-	searchLabel    = "Search"
-	askLabel       = "Ask"
-	askPlaceholder = "Ask your library a question"
-)
-
-// CanAsk reports whether the page offers Ask: its switch, the answer's
-// shell and ask.js.
+// CanAsk reports whether the page can answer: the answer's region and
+// its scripts.
 func (s Search) CanAsk() bool { return s.Asking != nil && s.Asking.Off == AskCan }
 
-// AskMode reports whether the page opens in Ask mode.
-func (s Search) AskMode() bool { return s.Mode == ModeAsk }
-
-// DataMode is the mode the page opens in, as its data-mode names it, and
-// app.css shows the search's results or the answer by.
-func (s Search) DataMode() string {
-	if s.AskMode() {
-		return ModeAsk
-	}
-	return ModeSearch
+// AnswerOffer is the answer a search page offers above its results, as
+// its #ask-cue carries it to box.js, which asks it through ask.js: the
+// question, the page's query; the plan its search searched by, as POST
+// /v1/ask takes it, its JSON built in Go ("" for none); the type the page
+// is limited to; whether the ask may understand the question itself, the
+// page having searched its words without asking the planner; and whether
+// the answer starts by itself, which only the person's own Enter does,
+// as ask.auto says. Every page with a query has one; box.js shows no
+// region for a keystroke's.
+type AnswerOffer struct {
+	Question   string
+	Plan       string
+	Type       string
+	Understand bool
+	Start      bool
 }
 
-// ModeToggle is one of the two buttons of the switch between searching
-// and asking: its id, the mode it selects, and the words the box's button
-// and placeholder take in that mode, which ask.js sets as it switches.
-type ModeToggle struct {
-	ID, Mode, Label, Placeholder string
-	Pressed                      bool
+// StartWord is how the cue says whether the answer starts by itself.
+func (o AnswerOffer) StartWord() string {
+	if o.Start {
+		return "auto"
+	}
+	return "offer"
 }
 
-// Toggles are the switch between searching and asking, the page's mode
-// pressed; none when the page can't ask. The box and its button carry
-// Search's words in either mode (Placeholder): ask.js, which alone asks,
-// gives them Ask's.
-func (s Search) Toggles() []ModeToggle {
-	if !s.CanAsk() {
-		return nil
+// UnderstandWord is how the cue says whether the ask may understand.
+func (o AnswerOffer) UnderstandWord() string {
+	if o.Understand {
+		return "1"
 	}
-	return []ModeToggle{
-		{ID: "mode-search", Mode: ModeSearch, Label: searchLabel, Placeholder: s.Placeholder(),
-			Pressed: !s.AskMode()},
-		{ID: "mode-ask", Mode: ModeAsk, Label: askLabel, Placeholder: askPlaceholder, Pressed: s.AskMode()},
-	}
+	return "0"
 }
 
-// AskShell is where ask.js writes an answer: the addresses it asks and
-// links to, built here so that it holds none of its own, the problem type
-// of a starting daemon, and the notes it shows, in Go's words, by key.
+// AskShell is the answer's region, where ask.js writes an answer: the
+// addresses it asks and links to, built here so that it holds none of its
+// own, the problem type of a starting daemon, and the notes it shows, in
+// Go's words, by key.
 type AskShell struct {
 	Notes []AskNote
 }
@@ -143,9 +135,6 @@ type AskNote struct {
 
 // Src is where ask.js asks.
 func (AskShell) Src() string { return askAPIPath }
-
-// PageHref is the search page, which ask.js keeps its address on.
-func (AskShell) PageHref() string { return navHref(NavSearch) }
 
 // DocumentPrefix is a document's page, less its ID.
 func (AskShell) DocumentPrefix() string { return documentHref("") }
@@ -220,6 +209,8 @@ func (a Asking) note(key string) string {
 		return "None of the pages curio judged supports or contradicts the claim, so there is nothing to answer from."
 	case askNoteUnjudged:
 		return "The pages couldn't be judged for and against the claim, so it is answered from the pages found."
+	case askNoteAbstain:
+		return "None of your saved pages answers this."
 	case askNoteFailed:
 		return "curio failed while answering; the daemon's log says what went wrong."
 	case askNoteQuestion:
@@ -236,17 +227,16 @@ func (a Asking) note(key string) string {
 		return "curio didn't take the question."
 	case askNoteLost:
 		return "The connection to curio was lost before the answer ended; curio status says whether the daemon runs."
-	case askNoteStopped:
-		return "Switching to Search stopped the answer before it ended; press Enter to ask again."
 	case askNoteRequest:
 		return "Its request ID in the daemon's log:"
 	}
 	return ""
 }
 
-// AskOffNote is the quiet line of a page whose address asked for Ask mode
-// but that can't ask, which searched its words instead: why, and what
-// turns Ask on, from the kind alone; "" otherwise.
+// AskOffNote is the quiet line of a page whose address asked for the old
+// Ask mode but that can't answer, which searched its words as every such
+// address does: why it can't, and what turns Ask on, from the kind alone;
+// "" otherwise.
 func (s Search) AskOffNote() string {
 	if !s.Asked || s.Asking == nil || s.Asking.Off == AskCan {
 		return ""

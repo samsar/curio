@@ -84,20 +84,28 @@ whose first page found something by its words asks for a star on GitHub:
 one quiet line under that page's results, never on another page or for
 a keystroke's search. It is a link, and nothing is sent.
 
-Ask: on a page that can ask (Search.CanAsk), a switch over the box
-(js-only) turns it from searching to asking, and the answer's shell,
-#ask, sits beside #results, outside its live region. The page's
-data-mode, which ask.js sets and app.css reads once the script runs,
-shows one or the other. In Ask mode Enter asks (ask.js), typing sends
-nothing, and ?mode=ask, the address an ask keeps, opens the page with
-its question and asks nothing until Enter. The answer streams in as
-text, and answer.js lays it out formatted once it is done. The box and its button carry
-Search's words in either mode, since without the script Enter searches;
-ask.js gives them Ask's, from the switch's attributes. The box keeps its
-words' search: its hx-trigger answers curio:search too, which ask.js
-sends on leaving Ask with words #results doesn't show. A page whose
-address asked but that can't ask searches the words, and a quiet line
-says why, in Go's words for the kind.
+One box searches and answers. On a page that can ask (Search.CanAsk),
+the answer's region, #ask, sits above #results, outside its live region,
+and every page with a query carries a cue in #results (#ask-cue, a
+ui.AnswerOffer, written in Go): its question, the plan it searched by,
+its type, and whether its answer starts by itself, which only the
+person's own Enter may, as ask.auto says (the word rules of
+ask.AutoScore, no model asked). box.js reads the cue: as htmx swaps in
+Enter's answer, the answer starts at once, or the region offers it, a
+button away; as a page loads, it is only offered, so a reload, back,
+forward, another site's link, a later page, a type and a chip ask
+nothing by themselves. Typing hides the region, and results that aren't
+Enter's show neither the answer nor the button. ask.js asks with the
+page's plan and type and no rerank, streams the answer in as text, and
+answer.js lays it out formatted once it is done; a refusal, nothing to
+answer from, or a model held or failed, is one quiet line. An understood
+page's follow-up waits for the answer, which ask.js holds back while one
+is written, for 25 s at most, since both use the one writing model. The
+old Ask mode's address, ?mode=ask with its question, searches its words
+and offers the answer; one whose page can't answer says why in a quiet
+line, in Go's words for the kind. The empty home offers example
+questions, links to their words' search that box.js submits as Enter
+does.
 
 The page is its own search box, so the header has none. The define holds
 an HTML comment, which html/template leaves out of the page, because
@@ -105,20 +113,19 @@ text/template keeps a block's default over an empty define.
 */}}
 {{define "header-search"}}<!-- no header search -->{{end}}
 
-{{define "head"}}<script src="{{asset "search.js"}}" defer></script>{{if .CanAsk}}<script src="{{asset "ask.js"}}" defer></script><script src="{{asset "answer.js"}}" defer></script>{{end}}{{end}}
+{{define "head"}}<script src="{{asset "search.js"}}" defer></script>{{if .CanAsk}}<script src="{{asset "ask.js"}}" defer></script><script src="{{asset "answer.js"}}" defer></script><script src="{{asset "box.js"}}" defer></script>{{end}}{{end}}
 
 {{define "content" -}}
-<div class="search-page" data-mode="{{.DataMode}}">
+<div class="search-page">
 <h1 class="visually-hidden">Search</h1>
 <form class="search-hero" action="{{navHref "search"}}" method="get" role="search"
  hx-get="{{navHref "search"}}" hx-trigger="submit" hx-sync="closest .search-page:replace"
  hx-target="#results" hx-select="#results > *" hx-select-oob="#search-scope,#rerank-said:innerHTML" hx-swap="innerHTML" hx-push-url="true" hx-indicator="#understanding">
 <label class="visually-hidden" for="q">Search your library</label>
-{{with .Toggles}}<div class="segmented search-modes js-only" role="group" aria-label="Search or ask">{{range .}}<button type="button" id="{{.ID}}" aria-pressed="{{.Pressed}}" data-mode="{{.Mode}}" data-label="{{.Label}}" data-placeholder="{{.Placeholder}}">{{.Label}}</button>{{end}}</div>{{end}}
 <div class="searchbox">
 {{template "icon" "search"}}
 <input id="q" type="search" name="q" value="{{.Query}}" placeholder="{{.Placeholder}}" autocomplete="off" autofocus
- hx-get="{{navHref "search"}}" hx-trigger="input changed delay:400ms, curio:search" hx-sync="closest .search-page:replace" hx-include="closest form"
+ hx-get="{{navHref "search"}}" hx-trigger="input changed delay:400ms" hx-sync="closest .search-page:replace" hx-include="closest form"
  hx-target="#results" hx-select="#results > *" hx-select-oob="#search-scope,#rerank-said:innerHTML" hx-swap="innerHTML" hx-push-url="true" hx-indicator="#searching">
 <div class="searchbox-end"><span id="searching" class="htmx-indicator spinner" aria-hidden="true"></span><button class="btn btn-primary" type="submit" name="understand" value="1" aria-label="Search">{{template "icon" "search"}}<span class="label">Search</span></button></div>
 </div>
@@ -131,8 +138,12 @@ text/template keeps a block's default over an empty define.
 {{end -}}
 </div>
 </form>
+{{with .Shell}}{{template "ask" .}}{{end}}
 <div id="results" aria-live="polite">
 {{with .Home}}<div class="landing">
+{{with .Examples}}<nav class="examples" aria-label="Example questions"><ul>
+{{range .}}<li><a class="example" href="{{.Href}}" title="{{.Text}}" data-question="{{.Text}}">{{.Text}}</a></li>
+{{end}}</ul></nav>{{end}}
 {{with .Interests}}<nav class="explore-line" aria-label="Your interests"><span class="label">Your interests</span><ul>
 {{range $in := .}}<li>{{with $in.Label}}<a href="{{interestHref $in.ID}}" title="{{.}}">{{interestName .}}</a>{{else}}<a href="{{interestHref $in.ID}}"><span class="unlabeled">Unlabeled interest</span></a>{{end}}</li>
 {{end}}</ul>
@@ -140,6 +151,7 @@ text/template keeps a block's default over an empty define.
 </nav>{{end}}
 </div>
 {{else}}<div class="results">
+{{with .Offer}}<div class="ask-cue" id="ask-cue" data-question="{{.Question}}" data-plan="{{.Plan}}" data-type="{{.Type}}" data-understand="{{.UnderstandWord}}" data-start="{{.StartWord}}"></div>{{end}}
 {{with .AskOffNote}}<p class="understood-note">{{.}}</p>{{end}}
 {{template "understood" .}}
 {{with .Err}}{{template "panel-error" .}}{{end}}
@@ -176,35 +188,42 @@ text/template keeps a block's default over an empty define.
 </div>{{end}}
 </div>
 <p class="visually-hidden" id="rerank-said" role="status" aria-live="polite">{{.ReorderSaid}}</p>
-{{with .Shell}}{{template "ask" .}}{{end}}
 </div>
 {{- end}}
 
 {{/*
-Where ask.js writes an answer, an AskShell: outside #results, whose live
-region would read an answer out piece by piece; the one line it
-announces is #ask-status, how the answer ended, said once, over the
-notes that follow it. Its addresses are built in Go, as is the problem
-type that tells a starting daemon's refusal from a busy one's, and its
-notes, a template each, are Go's words for each way an ask ends,
+The answer's region, an AskShell, where ask.js writes an answer: above
+#results, outside its live region, which would read an answer out piece
+by piece; the one line it announces is #ask-status, how the answer
+ended, said once, shown alone as the region's one quiet line and read,
+not shown, under an answer. Its data-state, which box.js and ask.js set,
+shows one part: nothing (idle), the button that offers the answer
+(offer), the box while the answer is written and once it is (asking,
+answered), or the line (line). Its addresses are built in Go, as is the
+problem type that tells a starting daemon's refusal from a busy one's,
+and its notes, a template each, are Go's words for each way an ask ends,
 refused, failed or cut off included, and each flag of its answer, which
-ask.js shows by key: never the daemon's text. The rest is empty until an
-answer fills it: what the ask is busy with, the answer, how it ended and
-its notes, the evidence for and against a claim, the interests' table,
-the pages it cites and those curio couldn't read, and the groups of a
-list.
+ask.js shows by key: never the daemon's text. The body, clamped to a few
+lines until Show more opens it (its two labels Go's), holds what the
+answer is busy with, the answer, its notes, the evidence for and against
+a claim, the interests' table, the pages it cites and those curio
+couldn't read, and the groups of a list.
 */}}
 {{define "ask" -}}
-<section class="ask js-only" id="ask" aria-label="Answer" data-src="{{.Src}}" data-page="{{.PageHref}}" data-document-page="{{.DocumentPrefix}}" data-interest-page="{{.InterestPrefix}}" data-unsorted-page="{{.UnsortedPage}}" data-starting-type="{{.StartingType}}">
+<section class="ask js-only" id="ask" aria-label="Answer" tabindex="-1" data-state="idle" data-src="{{.Src}}" data-document-page="{{.DocumentPrefix}}" data-interest-page="{{.InterestPrefix}}" data-unsorted-page="{{.UnsortedPage}}" data-starting-type="{{.StartingType}}">
+<button type="button" class="btn ask-start" id="ask-start">{{template "icon" "sparkles"}}<span>Answer this</span></button>
 <p class="ask-progress"></p>
+<div class="ask-body" id="ask-body">
 <div class="ask-answer" dir="auto"></div>
-<p class="action-status" id="ask-status" role="status" aria-live="polite"></p>
 <div class="ask-notes"></div>
 <div class="ask-evidence"></div>
 <div class="ask-table"></div>
 <div class="ask-sources"></div>
 <div class="ask-unreadable"></div>
 <div class="ask-groups"></div>
+</div>
+<button type="button" class="ask-more" id="ask-more" aria-expanded="false" aria-controls="ask-body" data-more="Show more" data-less="Show less">Show more</button>
+<p class="action-status" id="ask-status" role="status" aria-live="polite"></p>
 {{range .Notes}}<template data-note="{{.Key}}">{{.Text}}</template>
 {{end}}</section>
 {{- end}}
@@ -238,19 +257,21 @@ follow-up (js-only, so without JavaScript the first ranking stays) loads
 once, never on a timer: htmx sends its own page with rerank=1, swaps the
 reordered #ranking in its place and #rerank-said's words out of band,
 and drops the request if a keystroke, Enter or a page is in flight, or
-is asked for while it waits (the search page's hx-sync, abort; ask.js
-aborts it too, as Ask is entered). While it waits, a quiet line says so,
-its height kept whether it shows or not. Its answer is the whole
-reordered #ranking, its focusable elements with the same ids as the
-first ranking's, so focus and the scroll stay where they were (focus on
-a result it moved off the page goes to the one now in its place,
-search.js); a 204 when the reranker had nothing to change or to say; or,
-for a model that failed its check or a reranker resting, the note alone
-in this slot (the answer retargets it). search.js swaps no error into
-it.
+is asked for while it waits (the search page's hx-sync, abort); an
+answer being written holds it back (ask.js), and it is sent then by
+curio:rerank once the answer ends, or 25 s on, or, for an answer the
+person stopped, once the page settles, if it is still there. While it
+waits, a quiet line says so, its height kept whether it shows or not.
+Its answer is the whole reordered #ranking, its focusable elements with
+the same ids as the first ranking's, so focus and the scroll stay where
+they were (focus on a result it moved off the page goes to the one now
+in its place, search.js); a 204 when the reranker had nothing to change
+or to say; or, for a model that failed its check or a reranker resting,
+the note alone in this slot (the answer retargets it). search.js swaps
+no error into it.
 */}}
 {{define "reorder" -}}
-{{with .Reorder}}<p class="rerank-status js-only" id="rerank-status" hx-get="{{$.ReorderHref}}" hx-trigger="load" hx-target="#ranking" hx-select="#ranking" hx-select-oob="#rerank-said:innerHTML" hx-swap="outerHTML" hx-sync="closest .search-page:abort"><span class="htmx-indicator spinner" aria-hidden="true"></span><span class="htmx-indicator">Reordering with {{.Model}}…</span></p>
+{{with .Reorder}}<p class="rerank-status js-only" id="rerank-status" hx-get="{{$.ReorderHref}}" hx-trigger="load, curio:rerank" hx-target="#ranking" hx-select="#ranking" hx-select-oob="#rerank-said:innerHTML" hx-swap="outerHTML" hx-sync="closest .search-page:abort"><span class="htmx-indicator spinner" aria-hidden="true"></span><span class="htmx-indicator">Reordering with {{.Model}}…</span></p>
 {{- else}}{{with .Reordered}}<p class="rerank-status" id="rerank-status">{{.Note}}</p>{{end}}{{end}}
 {{- end}}
 

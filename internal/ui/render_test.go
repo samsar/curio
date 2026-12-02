@@ -303,15 +303,19 @@ func sampleVariants(t testing.TB) map[string][]any {
 			Search{Layout: layout(NavSearch), Query: evilURL, Plan: evilQuotes, Page: 1, FollowUp: true,
 				Results:   &SearchResults{Total: 4, Hits: sampleHits()},
 				Reordered: &Reordered{Status: ReorderedUnfit, Model: evilScript}},
-			// Ask: the switch and the shell over a search's results, a page
-			// in Ask mode with its question, the home in Ask mode, and a
-			// page whose address asked but that can't ask.
+			// The answer: its region over a search's results, offered and
+			// started by itself; an old Ask address's words searched and
+			// offered; the home with its example questions, hostile labels
+			// among them; and a page whose address asked but that can't ask.
 			Search{Layout: layout(NavSearch), Query: evilScript, Results: &SearchResults{WordHits: 1, Total: 4,
-				Hits: sampleHits()}, Asking: sampleAsking(AskCan)},
-			Search{Layout: layout(NavSearch), Query: evilQuotes, Mode: ModeAsk, Asked: true,
-				Asking: sampleAsking(AskCan)},
-			Search{Layout: layout(NavSearch), Mode: ModeAsk, Asked: true, Home: &SearchHome{Searchable: 12},
-				Asking: sampleAsking(AskCan)},
+				Hits: sampleHits()}, Asking: sampleAsking(AskCan), Offer: &AnswerOffer{Question: evilScript,
+				Plan: evilQuotes, Type: evilAttr}},
+			Search{Layout: layout(NavSearch), Query: evilQuotes, Asked: true, Results: &SearchResults{WordHits: 1,
+				Total: 4, Hits: sampleHits()}, Asking: sampleAsking(AskCan), Offer: &AnswerOffer{Question: evilQuotes,
+				Understand: true, Start: true}, Understood: evilUnderstood("planned"), Reorder: &Reorder{Model: evilScript}},
+			Search{Layout: layout(NavSearch), Home: &SearchHome{Searchable: 12, Interests: []Interest{
+				{ID: "i-1", Label: evilScript}, {ID: "i-2"}, {ID: "i-3", Label: evilQuotes}, {ID: "i-4", Label: evilRTL},
+				{ID: "i-5", Label: evilAttr}}, AllInterests: 5}, Asking: sampleAsking(AskCan)},
 			Search{Layout: layout(NavSearch), Query: evilAttr, Asked: true, Results: &SearchResults{WordHits: 1,
 				Total: 4, Hits: sampleHits()}, Asking: sampleAsking(AskOffByDefault)},
 			Search{Layout: layout(NavSearch), Query: evilAttr, Asked: true, Results: &SearchResults{},
@@ -1184,8 +1188,8 @@ func TestAssets(t *testing.T) {
 			}
 		}
 	}
-	require.Len(t, refs, 18, "the stylesheet, theme.js, htmx, actions.js, search.js, ask.js, answer.js, the d3 modules "+
-		"and map.js")
+	require.Len(t, refs, 19, "the stylesheet, theme.js, htmx, actions.js, search.js, ask.js, answer.js, box.js, the "+
+		"d3 modules and map.js")
 	entries, err := fs.ReadDir(files, "static")
 	require.NoError(t, err)
 	for _, e := range entries {
@@ -1243,7 +1247,7 @@ func TestPages_Scripts(t *testing.T) {
 		if page == PageSearch {
 			want = append(slices.Clone(base), "search")
 			if data.(Search).Shell() != nil {
-				want = append(want, "ask", "answer")
+				want = append(want, "ask", "answer", "box")
 			}
 		}
 		if m, ok := data.(MapPage); ok && m.Ready() {

@@ -1437,6 +1437,28 @@ func TestNewDaemon_SharesTheTraffic(t *testing.T) {
 	assert.Same(t, d.planner.traffic, d.asker.traffic, "the asker's")
 }
 
+// TestNewDaemon_HandsAskAutoToThePages: the search page decides whether
+// an answer starts by itself as the daemon's ask.auto says, so a setting
+// other than the default reaches the pages' dependencies.
+func TestNewDaemon_HandsAskAutoToThePages(t *testing.T) {
+	for _, auto := range []string{config.AskAutoOff, config.AskAutoAlways} {
+		t.Run(auto, func(t *testing.T) {
+			home := newHome(t, freeLoopbackAddr(t))
+			cfg, err := config.Load(home.ConfigPath())
+			require.NoError(t, err)
+			cfg.Ask.Auto = auto
+			meta, err := home.Meta()
+			require.NoError(t, err)
+			db, err := sqlitestore.Open(context.Background(), home.DBPath())
+			require.NoError(t, err)
+			t.Cleanup(func() { assert.NoError(t, db.Close()) })
+			d, err := start(context.Background(), cfg, home, meta, db, api.NewStartup())
+			require.NoError(t, err)
+			assert.Equal(t, ask.Auto(auto), d.apiDeps.AskAuto)
+		})
+	}
+}
+
 // syncBuffer is a bytes.Buffer safe for a logger's concurrent writes and
 // the test's reads.
 type syncBuffer struct {

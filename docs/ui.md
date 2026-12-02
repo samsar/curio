@@ -173,8 +173,7 @@ and the address it listens on; no other page has a footer.
   was. Focus stays on the result it was on, wherever it moved, or, when the
   reordering moved that result to a later page, goes to the title of the
   result now in its place. A screen reader hears that one line, not the
-  list again. Typing, Enter, another page or switching to Ask meanwhile
-  cancels it. When the reranker kept curio's order, nothing moves; when its
+  list again. Typing, Enter or another page meanwhile cancels it. When the reranker kept curio's order, nothing moves; when its
   model failed curio's check, or reranks keep timing out and it rests a
   while, the line says so and what helps, at once, and nothing is sent.
   Only Enter (or an address you typed or opened) asks the reranker: a link
@@ -188,47 +187,78 @@ and the address it listens on; no other page has a footer.
   link and **Search your words instead** each search other results, which
   start in their own first order.
 
-  **Ask.** With Ask on (`ask.enabled`, see [setup](setup.md)), a switch
-  over the box, **Search | Ask**, turns it from searching to asking: in
-  Ask, typing sends nothing, and **Enter** or the **Ask** button asks the
-  question, as `curio ask` does. The answer streams in under the box: a
-  line says what curio is busy with (finding pages, loading or checking the
-  model, waiting for another answer, judging pages, writing), the answer is
-  written as it comes, as plain text, and once it is whole it is shown
-  formatted, each citation linked to the page it cites (a table row or a
-  group, for questions about the interests over time or everything on a
-  topic, to that interest's page), in a list's item, in bold or in code
-  alike. The formatting is the Markdown the writer may use and nothing
-  else: paragraphs (a line break inside one kept), bullet and numbered
-  lists with one level of lists inside an item, **bold**, `code` and
-  fenced code, which scrolls in its own box rather than widening the page.
-  A heading, a rule, a link, a table, a quote or a single `*` shows as its
-  own text, and so does a mark left unclosed; an answer that stopped
-  before its end (a timeout, an outage) is formatted as far as it went,
-  its citations left as text. Under it are its
-  sources, named as the Library names them, with their site, the day they
-  were first saved and what they are about; the pages the search found that
-  curio couldn't read; for a claim, the pages that support and contradict
-  it, with their quotes; for the interests over time, the table of your
-  saves by period; for everything on a topic, the pages grouped by
-  interest. Notes under the answer say when it was cut, cites none of your
-  pages, names pages it wasn't given, or didn't come (and why, with what
-  helps: curio busy with other questions or starting, a question too long,
-  the connection lost, or a failure in the daemon, with the request's ID to
-  find in its log). Switching to Ask cancels a search still on its way;
-  switching back to Search stops an answer that is still coming (back in
-  Ask, what it had written stays, under a note that Search stopped it) and
-  gives the page back the address of its results, which are those of the
-  words in the box: searched again, Back then returning to the search Ask
-  was opened over, unless they are the words the results show. The address
-  keeps the question (`/ui/?q=…&mode=ask`), and opening, reloading, back
-  and forward show it in Ask mode without asking: only Enter asks, so no
-  link loads the writing model. Without JavaScript the page searches, and
-  its box and button say so. When Ask can't answer here (it is off, off by
-  default for a model not measured as the answer writer, its model failed
-  curio's check, its provider can't stream, or questions would leave this
-  Mac for a server its role doesn't name), there is no switch, and such an
-  address searches the words, saying why in a quiet line.
+  **The answer, above the results.** One box searches and answers. With
+  Ask on (`ask.enabled`, see [setup](setup.md)), **Enter** shows the
+  results and, above them, the answer to the search, written from your
+  pages as `curio ask` writes it. When the words read as a question (a
+  question word or "?", "explain…", "difference between…", a question
+  about everything you saved on a topic or how your interests changed),
+  the answer starts at once: "Waiting…", then what curio is busy with
+  (loading or checking the model, finding pages, writing). Any other
+  search, a lookup of a page you remember, shows a compact **Answer this**
+  button instead, which starts the same answer. `ask.auto` chooses:
+  `questions` (the default), `always`, or `off` (the button alone). The
+  decision reads the words alone, asks no model, and is the same every
+  time; its word lists are English, so a question in another language
+  starts on its "?" alone. The answer reuses the search: it is written
+  from the plan the search was understood as, and the type chosen, so the
+  question is never understood twice. With the reranker on, the results
+  are reordered once the answer has ended, since both use the one model;
+  an answer still being written after 25 s no longer holds them back, and
+  an answer you stopped (the same words typed again, or a page you left
+  and came back to) lets them be reordered then.
+
+  The answer is written as it comes, as plain text, and once it is whole
+  it is shown formatted, each citation linked to the page it cites (a
+  table row or a group, for questions about the interests over time or
+  everything on a topic, to that interest's page), in a list's item, in
+  bold or in code alike. The formatting is the Markdown the writer may use
+  and nothing else: paragraphs (a line break inside one kept), bullet and
+  numbered lists with one level of lists inside an item, **bold**, `code`
+  and fenced code, which scrolls in its own box rather than widening the
+  page. A heading, a rule, a link, a table, a quote or a single `*` shows
+  as its own text, and so does a mark left unclosed; an answer that
+  stopped before its end (a timeout, an outage) is formatted as far as it
+  went, its citations left as text. A long answer is cut to about eight
+  lines, so the first results stay in view on a laptop and on a phone, with
+  **Show more** to open the rest (moving focus into it opens it too). In
+  the box, under the answer, are its sources, named as the Library names
+  them, with their site, the day they were first saved and what they are
+  about; the pages the search found that curio couldn't read; for a claim,
+  the pages that support and contradict it, with their quotes; for the
+  interests over time, the table of your saves by period; for everything
+  on a topic, the pages grouped by interest. Notes under the answer say
+  when it was cut, cites none of your pages, or names pages it wasn't
+  given.
+
+  An answer that doesn't come takes one quiet line, not a box: "None of
+  your saved pages answers this.", nothing in the library to answer from,
+  or why it didn't come and what helps (the model held, failed or off,
+  curio busy with other questions or starting, a question too long, the
+  connection lost, or a failure in the daemon, with the request's ID to
+  find in its log). A screen reader hears the answer once, when it is
+  ready, or that line. Typing, a new Enter, another page of results or
+  leaving the page stops an answer still coming, and curio stops writing
+  it; the results you type show neither the answer nor the button, even
+  when you type as Enter's results arrive.
+
+  Only your own Enter starts an answer by itself. A reload, back and
+  forward, another site's link, a later page, a type, a chip, a browser's
+  guess at a page and an old Ask address (`/ui/?q=…&mode=ask`, which now
+  searches its words) offer the button at most, so no link loads the
+  writing model. The answer never changes the address, which stays the
+  search's. Without JavaScript the page searches. When Ask can't answer
+  here (it is off, off by default for a model not measured as the answer
+  writer, its model failed curio's check, its provider can't stream, or
+  questions would leave this Mac for a server its role doesn't name),
+  there is no answer, and an old Ask address searches the words, saying
+  why in a quiet line.
+
+  **Example questions.** With interests grouped, the empty home offers a
+  few questions under the box: what you saved about each of your largest
+  interests, and how your interests changed this year. A click puts the
+  question in the box and searches it as Enter does, so its answer
+  starts; without JavaScript each is a link to the search of its words.
 - **Library**: your saves, newest saved first (**Recently saved**, the
   order it opens in), or every document, most recently updated first
   (**Last updated**, `/ui/library?order=updated`): the time column's
@@ -525,7 +555,7 @@ to the repository. `curio search` counts too when you read it on a
 terminal, and asks on stderr after its results; the two share one
 count and one ask. Search as you type, later pages, a search that found
 nothing (or only pages nearest in meaning), the reordering of a search's
-results, a question asked in Ask mode, piped output and `curio-mcp`'s
+results, the answer above them, piped output and `curio-mcp`'s
 searches never count. The ask is shown once and never
 again; curio sends nothing and doesn't learn whether you starred it.
 The daemon keeps the count in `~/.curio/star.json`.

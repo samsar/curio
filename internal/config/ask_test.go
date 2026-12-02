@@ -11,9 +11,11 @@ import (
 )
 
 // TestDefault_Ask: ask.enabled is left out, so Ask is on as AskOn says,
-// from 6 sources not reranked, an answer of at most 768 tokens within 90 s.
+// from 6 sources not reranked, an answer of at most 768 tokens within 90 s,
+// which the dashboard starts by itself for a search that reads as a
+// question.
 func TestDefault_Ask(t *testing.T) {
-	assert.Equal(t, Ask{Sources: 6, MaxTokens: 768, TimeoutSeconds: 90}, Default().Ask)
+	assert.Equal(t, Ask{Sources: 6, MaxTokens: 768, TimeoutSeconds: 90, Auto: AskAutoQuestions}, Default().Ask)
 	require.NoError(t, Default().Validate())
 }
 
@@ -52,15 +54,16 @@ func TestAskOn(t *testing.T) {
 // TestLoad_Ask: the keys load strictly under their own section.
 func TestLoad_Ask(t *testing.T) {
 	got, err := Load(writeConfig(t, "ask:\n  enabled: false\n  sources: 4\n  max_tokens: 1024\n"+
-		"  timeout_seconds: 120\n  rerank: true\n"))
+		"  timeout_seconds: 120\n  rerank: true\n  auto: off\n"))
 	require.NoError(t, err)
-	assert.Equal(t, Ask{Enabled: new(false), Sources: 4, MaxTokens: 1024, TimeoutSeconds: 120, Rerank: true},
-		got.Ask)
+	assert.Equal(t, Ask{Enabled: new(false), Sources: 4, MaxTokens: 1024, TimeoutSeconds: 120, Rerank: true,
+		Auto: AskAutoOff}, got.Ask)
 	assert.NotContains(t, got.RolesInUse(), RoleAnswers, "off, the role isn't in use")
 
 	got, err = Load(writeConfig(t, "ask:\n  sources: 3\n"))
 	require.NoError(t, err)
-	assert.Equal(t, Ask{Sources: 3, MaxTokens: 768, TimeoutSeconds: 90}, got.Ask, "the rest default")
+	assert.Equal(t, Ask{Sources: 3, MaxTokens: 768, TimeoutSeconds: 90, Auto: AskAutoQuestions}, got.Ask,
+		"the rest default")
 
 	_, err = Load(writeConfig(t, "ask:\n  source: 3\n"))
 	require.ErrorContains(t, err, "field source not found")
@@ -93,6 +96,30 @@ func TestValidate_AskBounds(t *testing.T) {
 	c.Ask.Enabled = new(false)
 	c.Ask.Sources = 0
 	require.Error(t, c.Validate(), "bounded on or off")
+}
+
+// TestValidate_AskAuto: ask.auto takes questions, always or off, each as
+// written, and refuses anything else, an empty value and another case
+// included, naming the values; a value YAML reads as a boolean is refused
+// as it loads.
+func TestValidate_AskAuto(t *testing.T) {
+	for _, v := range []string{AskAutoQuestions, AskAutoAlways, AskAutoOff} {
+		c := Default()
+		c.Ask.Auto = v
+		require.NoError(t, c.Validate(), v)
+		got, err := Load(writeConfig(t, "ask:\n  auto: "+v+"\n"))
+		require.NoError(t, err, v)
+		assert.Equal(t, v, got.Ask.Auto)
+	}
+	for _, v := range []string{"", "Questions", "never", "on", "true"} {
+		c := Default()
+		c.Ask.Auto = v
+		assert.EqualError(t, c.Validate(), fmt.Sprintf("ask.auto must be questions, always or off, got %q", v))
+	}
+	_, err := Load(writeConfig(t, "ask:\n  auto: sometimes\n"))
+	require.ErrorContains(t, err, `ask.auto must be questions, always or off, got "sometimes"`)
+	_, err = Load(writeConfig(t, "ask:\n  auto: [off]\n"))
+	require.Error(t, err, "a list isn't a value")
 }
 
 // TestAnswers_Role: generation.roles.answers names the answers' own
