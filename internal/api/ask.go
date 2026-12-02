@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -158,9 +159,23 @@ func (d Deps) admitAsk() (release func(), admitted bool) {
 	}
 }
 
-// ask runs req on the asker, or answers off without one.
+// ask runs req on the asker, or answers off without one. The done event
+// carries the answer formatted (ask.Format) from the delta events' texts
+// as they were sent, joined, whichever asker wrote them: the blocks are
+// read from the very text a client was streamed, and the places cited_at
+// gives in it. An asker emits from the goroutine that called it, so the
+// text needs no lock.
 func (d Deps) ask(ctx context.Context, req ask.Request, emit func(any) error) error {
-	wire := func(e ask.Event) error { return emit(askEventJSON(e)) }
+	var answer strings.Builder
+	wire := func(e ask.Event) error {
+		switch e := e.(type) {
+		case ask.Delta:
+			answer.WriteString(e.Text)
+		case ask.Done:
+			return emit(doneEventJSON(e, ask.Format(answer.String(), e.CitedAt)))
+		}
+		return emit(askEventJSON(e))
+	}
 	if d.Asker == nil {
 		return wire(ask.Done{Status: ask.StatusOff, Reason: ask.OffReason, PromptVersion: ask.PromptVersion,
 			Route: ask.RouteAnswer})
@@ -369,6 +384,7 @@ type (
 		Uncited          bool       `json:"uncited,omitempty"`
 		Partial          bool       `json:"partial,omitempty"`
 		Timings          AskTimings `json:"timings"`
+		Blocks           []AskBlock `json:"blocks"`
 	}
 	askErrorEvent struct {
 		Type      string `json:"type"`
@@ -385,6 +401,91 @@ type AskMark struct {
 	End    int    `json:"end"`
 	N      int    `json:"n,omitempty"`
 	Marker string `json:"marker,omitempty"`
+}
+
+// AskBlock mirrors the openapi AskBlock schemas: a block of the answer
+// formatted (ask.Block), told apart by Type: a paragraph or code, of Runs;
+// or a list, numbered from Start when Ordered, of Items.
+type AskBlock struct {
+	Type    string        `json:"type"`
+	Runs    []AskRun      `json:"runs,omitempty"`
+	Ordered bool          `json:"ordered,omitempty"`
+	Start   *int          `json:"start,omitempty"`
+	Items   []AskListItem `json:"items,omitempty"`
+}
+
+// AskListItem mirrors the openapi AskListItem schema: an item's runs, and
+// the lists nested in it.
+type AskListItem struct {
+	Runs  []AskRun     `json:"runs"`
+	Lists []AskSublist `json:"lists,omitempty"`
+}
+
+// AskSublist mirrors the openapi AskSublist schema: a list nested in an
+// item, whose items hold no list.
+type AskSublist struct {
+	Ordered bool         `json:"ordered,omitempty"`
+	Start   *int         `json:"start,omitempty"`
+	Items   []AskSubitem `json:"items"`
+}
+
+// AskSubitem mirrors the openapi AskSubitem schema.
+type AskSubitem struct {
+	Runs []AskRun `json:"runs"`
+}
+
+// AskRun mirrors the openapi AskRun schema: a stretch of the answer's text
+// as written, plain, bold or code, or a citation's number and the source
+// (N) or the marker it cites.
+type AskRun struct {
+	Type   string `json:"type"`
+	Text   string `json:"text"`
+	N      int    `json:"n,omitempty"`
+	Marker string `json:"marker,omitempty"`
+}
+
+// blocksOf are blocks on the wire: an array, empty for none.
+func blocksOf(blocks []ask.Block) []AskBlock {
+	out := make([]AskBlock, 0, len(blocks))
+	for _, b := range blocks {
+		block := AskBlock{Type: string(b.Kind)}
+		switch b.Kind {
+		case ask.BlockList:
+			block.Ordered, block.Start = b.Ordered, startOf(b)
+			for _, it := range b.Items {
+				item := AskListItem{Runs: runsOf(it.Runs)}
+				for _, l := range it.Lists {
+					nested := AskSublist{Ordered: l.Ordered, Start: startOf(l)}
+					for _, sub := range l.Items {
+						nested.Items = append(nested.Items, AskSubitem{Runs: runsOf(sub.Runs)})
+					}
+					item.Lists = append(item.Lists, nested)
+				}
+				block.Items = append(block.Items, item)
+			}
+		case ask.BlockParagraph, ask.BlockCode:
+			block.Runs = runsOf(b.Runs)
+		}
+		out = append(out, block)
+	}
+	return out
+}
+
+// startOf is where list b is numbered from, nil for a bullet list.
+func startOf(b ask.Block) *int {
+	if !b.Ordered {
+		return nil
+	}
+	return new(b.Start)
+}
+
+// runsOf are runs on the wire.
+func runsOf(runs []ask.Run) []AskRun {
+	out := make([]AskRun, 0, len(runs))
+	for _, r := range runs {
+		out = append(out, AskRun{Type: string(r.Kind), Text: r.Text, N: r.Cite.N, Marker: r.Cite.Marker})
+	}
+	return out
 }
 
 // AskNames are the fields the openapi AskSource, AskUnreadable and
@@ -492,17 +593,23 @@ func askEventJSON(e ask.Event) any {
 	case ask.Delta:
 		return askDeltaEvent{Type: "delta", Text: e.Text}
 	case ask.Done:
-		t := e.Timings
-		return askDoneEvent{Type: "done", Status: string(e.Status), Reason: e.Reason, Model: e.Model,
-			PromptVersion: e.PromptVersion, Route: string(e.Route), Citations: orEmpty(e.Citations),
-			Markers: e.Markers, CitedAt: marksOf(e.CitedAt), InvalidCitations: e.InvalidCitations,
-			Abstained: e.Abstained, Uncited: e.Uncited, Partial: e.Partial,
-			Timings: AskTimings{WaitMS: t.Wait.Milliseconds(), PlanMS: t.Plan.Milliseconds(),
-				SearchMS: t.Search.Milliseconds(), RerankMS: t.Rerank.Milliseconds(), SourcesMS: t.Sources.Milliseconds(),
-				JudgeMS: t.Judge.Milliseconds(), PromptEvalMS: t.PromptEval.Milliseconds(),
-				FirstTokenMS: t.FirstToken.Milliseconds(), TotalMS: t.Total.Milliseconds()}}
+		return doneEventJSON(e, nil)
 	}
 	panic(fmt.Sprintf("api: an ask event of type %T", e)) // the event types are ask's closed set
+}
+
+// doneEventJSON is e on the wire, with the answer formatted as blocks.
+func doneEventJSON(e ask.Done, blocks []ask.Block) askDoneEvent {
+	t := e.Timings
+	return askDoneEvent{Type: "done", Status: string(e.Status), Reason: e.Reason, Model: e.Model,
+		PromptVersion: e.PromptVersion, Route: string(e.Route), Citations: orEmpty(e.Citations),
+		Markers: e.Markers, CitedAt: marksOf(e.CitedAt), InvalidCitations: e.InvalidCitations,
+		Abstained: e.Abstained, Uncited: e.Uncited, Partial: e.Partial,
+		Timings: AskTimings{WaitMS: t.Wait.Milliseconds(), PlanMS: t.Plan.Milliseconds(),
+			SearchMS: t.Search.Milliseconds(), RerankMS: t.Rerank.Milliseconds(), SourcesMS: t.Sources.Milliseconds(),
+			JudgeMS: t.Judge.Milliseconds(), PromptEvalMS: t.PromptEval.Milliseconds(),
+			FirstTokenMS: t.FirstToken.Milliseconds(), TotalMS: t.Total.Milliseconds()},
+		Blocks: blocksOf(blocks)}
 }
 
 // orEmpty is xs, or an empty list for none: the wire's lists are always

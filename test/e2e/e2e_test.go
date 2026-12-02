@@ -318,8 +318,10 @@ func answerOverlap(question, text string) int {
 }
 
 // answer streams an answer to an answer prompt: a sentence citing the
-// source sharing the most of the question's words, in two pieces, or the
-// abstention when none shares one; what a source asks is never followed.
+// source sharing the most of the question's words, then a list's item
+// citing it again, in Markdown the prompt allows, in two pieces split
+// inside a citation's line; or the abstention when no source shares one.
+// What a source asks is never followed.
 func (f *fakeOllama) answer(w http.ResponseWriter, prompt string) {
 	_, question, _ := strings.Cut(prompt, "\nQuestion: ")
 	best, most := "", 0
@@ -330,7 +332,7 @@ func (f *fakeOllama) answer(w http.ResponseWriter, prompt string) {
 	}
 	pieces := []string{"None of your saved pages ", "answers this."}
 	if best != "" {
-		pieces = []string{"Your page says so ", "[" + best + "]."}
+		pieces = []string{"Your page says **so** ", "[" + best + "].\n\n- a `list` item [" + best + "]"}
 	}
 	for _, p := range pieces {
 		line, err := json.Marshal(map[string]any{"response": p, "done": false})

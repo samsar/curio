@@ -22,8 +22,10 @@ import (
 // and for the evidence route's, took 43 more, and telling a landed search
 // by its sender and leaving Ask's history entry to #results 5 more;
 // stopping an ask through end, on a note of its own when Ask is left,
-// took 3 fewer, and the cap leaves 5 for a fix. A larger ask.js is a
-// reason to cut code, not to raise the cap.
+// took 3 fewer; handing the formatted answer to answer.js, in place of
+// linking the citations in the text, took 14 fewer, and the cap leaves 19
+// for a fix. A larger ask.js is a reason to cut code, not to raise the
+// cap: the answer's formatting is answer.js's for that reason.
 const (
 	askScriptLines   = 500
 	askScriptColumns = 120
@@ -63,8 +65,11 @@ var askDaemonTextRE = regexp.MustCompile(`(\.(error|detail|title|message|warning
 // an ask that ends without its done event named by the request's ID and,
 // refused with a 503, told starting by the problem type the shell holds.
 // askSenders holds the words #results shows, followed as the box's and
-// the form's searches land.
-var askRequired = []string{"AbortSignal.timeout(idleMs)", "const idleMs = 30000;", "const maxLineChars = 1048576;",
+// the form's searches land. The done event's blocks go to answer.js on the
+// answer, with citationHref for every citation's address: no address of
+// the daemon's.
+var askRequired = []string{"answer.dispatchEvent(new CustomEvent('curio:answer', {detail: {blocks: e.blocks,",
+	"href: m => citationHref(run, m)}}));", "AbortSignal.timeout(idleMs)", "const idleMs = 30000;", "const maxLineChars = 1048576;",
 	"const maxStreamBytes = 4194304;", "new AbortController()", ".abort(", "textContent", "encodeURIComponent(",
 	"history.replaceState(history.state,", "dir: 'auto'", "'htmx:confirm'",
 	"page.dispatchEvent(new CustomEvent('htmx:abort', {bubbles: true, detail: {}}));", "'curio:search'",
@@ -410,6 +415,22 @@ func TestAskScript(t *testing.T) {
 		strings.Replace(ok, landed, "    if ([box, form].includes(event.detail.elt)) {\n      searched = sending;\n    }\n", 1),
 		strings.Replace(ok, askSenders[1], "  document.addEventListener('htmx:afterSettle', function (event) {", 1)} {
 		assert.NotEmpty(t, askProblems(bad), bad)
+	}
+	// The answer handed to answer.js without blocks, or with an address
+	// for a citation that isn't citationHref's, or built here as HTML, or
+	// its streamed text parsed as HTML by Document's static parsers.
+	for name, change := range map[string][2]string{
+		"no hand-off":           {"answer.dispatchEvent(new CustomEvent('curio:answer'", "answer.append(new CustomEvent('x'"},
+		"the event's addresses": {"href: m => citationHref(run, m)}}));", "href: m => m.href}}));"},
+		"the blocks as HTML": {"      // answer.js lays the answer out formatted, in the streamed text's place.\n",
+			"      answer.innerHTML = e.blocks.map(b => b.html).join('');\n"},
+		"the delta parsed by Document.parseHTMLUnsafe": {"        answer.append(e.text);",
+			"        answer.append(...Document.parseHTMLUnsafe(e.text).body.childNodes);"},
+		"the delta parsed by Document.parseHTML": {"        answer.append(e.text);",
+			"        answer.append(...Document.parseHTML(e.text).body.childNodes);"},
+	} {
+		require.Equal(t, 1, strings.Count(string(src), change[0]), name)
+		assert.NotEmpty(t, askProblems(strings.Replace(string(src), change[0], change[1], 1)), name)
 	}
 	for _, m := range askEndMutations {
 		for name, code := range map[string]string{"ask.js": string(src), "the sample": ok} {

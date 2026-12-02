@@ -95,7 +95,13 @@ type GroupDocument struct {
 }
 
 // listTemplate asks the writer for an overview of what the library holds
-// on the question, from its groups alone, citing them.
+// on the question, from its groups alone, citing them. It alone of the
+// writers' prompts asks for plain sentences rather than formatRule's
+// subset: allowed lists, its overview bulleted each group's pages under
+// the one line that cites the group, every bullet a claim without a
+// citation, and the groups shown beside the answer list those pages
+// already. Its answer is formatted all the same, so Markdown the writer
+// writes anyway is shown as the subset's.
 const listTemplate = `You give an overview of what one person's library of saved web pages holds on a question, from the groups below: the pages their search found for it, grouped by the interests curio found in their library.
 
 Each group starts with its marker in brackets, its name, the area it is in when it is in one, and how many of the pages found it holds; its first pages follow, each a title and, when curio has one, its one-line summary after a dash.

@@ -19,9 +19,9 @@ import (
 )
 
 // interestsInstructionTokens is the most the interests prompt costs
-// without its table and question, measured as the answer prompt's is (320
+// without its table and question, measured as the answer prompt's is (367
 // tokens) and counted with half again.
-const interestsInstructionTokens = 480
+const interestsInstructionTokens = 551
 
 // timelineLabelBytes caps an area's or interest's label in the table: a
 // label is a few words, and a longer one is cut rather than crowd out the
@@ -78,7 +78,7 @@ Rules:
 - In a few sentences, describe the main shifts the table shows, and only those: the interests that grew, faded, began or ended the most, and when. Leave out rows that changed little. Never give a reason the table doesn't.
 - Cite every sentence that states something from the table with the markers of the rows it comes from, like [T2]. Cite several rows as [T1][T3].
 - Say how many saves had no known date and were left out, citing the undated row.
-- Answer in the language of the question, in plain sentences.
+` + formatRule + `
 
 Today is {weekday}, {today}.
 

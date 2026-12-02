@@ -1031,11 +1031,24 @@ body:has(#show-scores:checked) .score { display: inline; }
 .ask-answer:empty, .ask-notes:empty, .ask-evidence:empty, .ask-table:empty, .ask-sources:empty,
 .ask-unreadable:empty, .ask-groups:empty { display: none; }
 .ask-answer a { text-decoration: underline; text-decoration-color: var(--accent-border); text-underline-offset: 0.2em; }
+/* The answer formatted (answer.js), in the streamed text's place: its
+   paragraphs and items keep the writer's line breaks, without the spaces
+   that indented them; a code block keeps its lines whole and scrolls
+   inside itself, never the page. */
+.ask-answer > * + * { margin-top: var(--s3); }
+.ask-answer p, .ask-answer li { white-space: pre-line; }
+.ask-answer li > ul, .ask-answer li > ol { margin-top: var(--s2); }
+.ask-answer strong { font-weight: var(--fw-strong); }
+.ask-answer pre {
+  max-width: 100%; overflow-x: auto; white-space: pre;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: var(--s3) var(--s4); font-size: 0.85rem; line-height: 1.55;
+}
 .ask-notes { margin-top: var(--s3); color: var(--text-3); font-size: var(--fs-sm); }
 .ask-notes p + p { margin-top: var(--s1); }
 .ask-evidence, .ask-table, .ask-sources, .ask-unreadable, .ask-groups { margin-top: var(--s6); }
 .ask h2 { margin-bottom: var(--s2); color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-strong); }
-.ask ol, .ask ul { padding-left: 1.6em; }
+.ask ol, .ask ul { padding-inline-start: 1.6em; }
 .ask li + li { margin-top: var(--s2); }
 .ask-meta { color: var(--text-3); font-size: var(--fs-sm); }
 .ask-quote { margin-top: var(--s1); max-width: 70ch; color: var(--text-2); }

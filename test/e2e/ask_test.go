@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -25,8 +26,10 @@ import (
 
 // TestDaemon_AnswersAQuestion: curio ask, against the built daemon, waits
 // for the writer's model to pass its fitness check, then streams an answer
-// citing the page saved, and lists it with its doc_id; healthz says the
-// model is fit.
+// citing the page saved, its Markdown as written, and lists the page with
+// its doc_id; healthz says the model is fit. The same question over the
+// API ends on a done event whose blocks are the answer formatted, its
+// citations placed in its paragraph and in its list's item.
 func TestDaemon_AnswersAQuestion(t *testing.T) {
 	ctx := context.Background()
 	ollama, ollamaURL := serveOllama(t, digestA, "0.34.4")
@@ -71,10 +74,28 @@ func TestDaemon_AnswersAQuestion(t *testing.T) {
 	var out, stderr strings.Builder
 	require.Zero(t, cli.Run(ctx, []string{"ask", "what is the chemistry of zymurgy"}, &out, &stderr),
 		"%s\n%s", stderr.String(), logTail(home))
-	assert.Contains(t, out.String(), "Your page says so [1].\n")
+	assert.Contains(t, out.String(), "Your page says **so** [1].\n\n- a `list` item [1]\n", "the terminal's text is raw")
 	assert.Contains(t, out.String(), "[1] An Introduction to Zymurgy (cited)\n")
 	assert.Contains(t, out.String(), "doc_id: "+docID+"\n")
 	assert.Contains(t, stderr.String(), "checking "+health.GenerationModel+" before its first answer")
+
+	var done []byte
+	require.NoError(t, c.Ask(ctx, client.AskRequest{Question: "what is the chemistry of zymurgy"},
+		func(e client.AskEvent) error {
+			if e.Type == "done" {
+				done = e.Raw
+			}
+			return nil
+		}))
+	var formatted struct {
+		Blocks json.RawMessage `json:"blocks"`
+	}
+	require.NoError(t, json.Unmarshal(done, &formatted), string(done))
+	assert.JSONEq(t, `[{"type":"paragraph","runs":[{"type":"text","text":"Your page says "},`+
+		`{"type":"bold","text":"so"},{"type":"text","text":" ["},{"type":"citation","text":"1","n":1},`+
+		`{"type":"text","text":"]."}]},{"type":"list","items":[{"runs":[{"type":"text","text":"a "},`+
+		`{"type":"code","text":"list"},{"type":"text","text":" item ["},{"type":"citation","text":"1","n":1},`+
+		`{"type":"text","text":"]"}]}]}]`, string(formatted.Blocks))
 
 	health, err = c.Healthz(ctx)
 	require.NoError(t, err)

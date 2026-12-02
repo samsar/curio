@@ -158,7 +158,17 @@ func TestStylesheet(t *testing.T) {
 	}
 	answer := declarations(ruleFor(t, rules, "", ".ask-answer").body)
 	assert.Equal(t, "70ch", answer["max-width"])
-	assert.Equal(t, "pre-wrap", answer["white-space"])
+	assert.Equal(t, "pre-wrap", answer["white-space"], "the text as it streams")
+	// Formatted, its paragraphs and items keep the writer's line breaks
+	// but not the spaces that indented them, and a code block keeps its
+	// lines whole, scrolling inside itself.
+	for _, selector := range []string{".ask-answer p", ".ask-answer li"} {
+		assert.Equal(t, "pre-line", declarations(ruleFor(t, rules, "", selector).body)["white-space"], selector)
+	}
+	code := declarations(ruleFor(t, rules, "", ".ask-answer pre").body)
+	assert.Equal(t, map[string]string{"white-space": "pre", "overflow-x": "auto", "max-width": "100%"},
+		map[string]string{"white-space": code["white-space"], "overflow-x": code["overflow-x"],
+			"max-width": code["max-width"]})
 	// An unknown save date takes two lines in its column: what it is, then
 	// when curio imported it.
 	assert.Equal(t, "block", declarations(ruleFor(t, rules, "", "table.data td.c-when .saved-what").body)["display"])

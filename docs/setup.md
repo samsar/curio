@@ -1080,6 +1080,13 @@ often the page you mean. A question your pages don't answer is answered
 at most; none leaves the rerank to `ask.rerank`); `--sources N` answers
 from N pages; `--json` writes the daemon's events as JSON lines.
 
+An answer may use a little Markdown, the subset the writer's prompt
+allows: paragraphs, `- ` or `1. ` lists, `**bold**`, `` `code` `` and
+fenced code. `curio ask` prints it as written, marks and all, which read
+plainly in a terminal; `--json`'s delta events carry the same raw text,
+and its done event adds the answer formatted as `blocks`, which the
+dashboard shows (see [the dashboard](ui.md)).
+
 A question about the whole library takes one of three fixed plans, chosen
 by its words (English only; another language is answered from the search),
 or by `--mode answer|evidence|interests|list`:
